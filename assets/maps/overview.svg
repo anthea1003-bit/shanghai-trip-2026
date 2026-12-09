@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 530" role="img" aria-label="上海三日示意地圖">
+<path d="M150 100L350 30 750 35 1040 140 1070 440 750 490 250 470 130 310Z" fill="#c3ae7e" transform="translate(0 16)"/>
+<path d="M150 100L350 30 750 35 1040 140 1070 440 750 490 250 470 130 310Z" fill="#e5d5ab" stroke="#b19a68" stroke-width="2"/>
+<path d="M449.5 394.4 L517.8 372.8 L662.7 342.4 L716.6 281.6 L729.1 199.2 L766.4 162.6 L805.2 134.5" fill="none" stroke="#6c9c9b" stroke-width="23" stroke-linejoin="round"/>
+<path d="M394.8 179.7 L442.4 193.8 L480.1 199.2 L522.4 205.0 L600.0 193.8 L694.9 191.3 L734.8 193.8" fill="none" stroke="#6c9c9b" stroke-width="11" stroke-linejoin="round"/>
+<circle cx="977.7149502332086" cy="416.9669254552971" r="11" fill="#366a7b" stroke="#fff9e9" stroke-width="2"><title>浦東機場 · Day 3</title></circle>
+<circle cx="977.7149502332086" cy="416.9669254552971" r="7" fill="#ac3d2b" stroke="#fff9e9" stroke-width="2"><title>浦東機場 · Day 1</title></circle>
+<text x="977.7149502332086" y="399.9669254552971" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="#234740" stroke="#eee3c9" stroke-width="4" paint-order="stroke">浦東機場</text>
+<circle cx="823.5967494854913" cy="341.9780932714019" r="7" fill="#ac3d2b" stroke="#fff9e9" stroke-width="2"><title>龍陽路 · Day 1</title></circle>
+<text x="823.5967494854913" y="324.9780932714019" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="#234740" stroke="#eee3c9" stroke-width="4" paint-order="stroke">龍陽路</text>
+<circle cx="626.1065148026789" cy="207.23675243034398" r="7" fill="#ac3d2b" stroke="#fff9e9" stroke-width="2"><title>南京東路 · Day 1</title></circle>
+<text x="626.1065148026789" y="190.23675243034398" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="#234740" stroke="#eee3c9" stroke-width="4" paint-order="stroke">南京東路</text>
+<circle cx="671.6417515082112" cy="254.45976135753241" r="7" fill="#ac3d2b" stroke="#fff9e9" stroke-width="2"><title>豫園 · Day 1</title></circle>
+<text x="671.6417515082112" y="277.45976135753244" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="#234740" stroke="#eee3c9" stroke-width="4" paint-order="stroke">豫園</text>
+<circle cx="668.4037624316339" cy="256.7340289788772" r="7" fill="#ac3d2b" stroke="#fff9e9" stroke-width="2"><title>南翔饅頭店 · Day 1</title></circle>
+<circle cx="670.6209909585964" cy="257.42532797574006" r="7" fill="#ac3d2b" stroke="#fff9e9" stroke-width="2"><title>綠波廊 · Day 1</title></circle>
+<circle cx="596.6069849423812" cy="224.22112623809207" r="11" fill="#234740" stroke="#fff9e9" stroke-width="2"><title>福州路 · Day 2</title></circle>
+<circle cx="596.6069849423812" cy="224.22112623809207" r="7" fill="#ac3d2b" stroke="#fff9e9" stroke-width="2"><title>福州路 · Day 1</title></circle>
+<circle cx="588.0127382509719" cy="225.01896047036206" r="7" fill="#ac3d2b" stroke="#fff9e9" stroke-width="2"><title>老正興 · Day 1</title></circle>
+<circle cx="325.7613268678355" cy="407.82133497598136" r="7" fill="#234740" stroke="#fff9e9" stroke-width="2"><title>七寶老街 · Day 2</title></circle>
+<text x="325.7613268678355" y="390.82133497598136" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="#234740" stroke="#eee3c9" stroke-width="4" paint-order="stroke">七寶老街</text>
+<circle cx="518.2443507875333" cy="328.1445893929821" r="7" fill="#234740" stroke="#fff9e9" stroke-width="2"><title>田子坊 · Day 2</title></circle>
+<text x="518.2443507875333" y="351.1445893929821" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="#234740" stroke="#eee3c9" stroke-width="4" paint-order="stroke">田子坊</text>
+<circle cx="518.3221930932966" cy="325.47242053518494" r="7" fill="#234740" stroke="#fff9e9" stroke-width="2"><title>建國中路 · Day 2</title></circle>
+<circle cx="506.9998175243344" cy="321.05467572643687" r="7" fill="#234740" stroke="#fff9e9" stroke-width="2"><title>瑞金路 · Day 2</title></circle>
+<circle cx="500.0197429816552" cy="315.3769642536152" r="7" fill="#234740" stroke="#fff9e9" stroke-width="2"><title>瑞金洲際 · Day 2</title></circle>
+<circle cx="599.6645029941827" cy="224.40015313182158" r="7" fill="#234740" stroke="#fff9e9" stroke-width="2"><title>上海書城 · Day 2</title></circle>
+<circle cx="753.4994931934214" cy="144.4085194407715" r="7" fill="#366a7b" stroke="#fff9e9" stroke-width="2"><title>雙遼支路 · Day 3</title></circle>
+<text x="753.4994931934214" y="127.4085194407715" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="#234740" stroke="#eee3c9" stroke-width="4" paint-order="stroke">雙遼支路</text>
+<circle cx="420.2396535678654" cy="416.0060690425213" r="7" fill="#366a7b" stroke="#fff9e9" stroke-width="2"><title>嘉陵路 · Day 3</title></circle>
+<text x="420.2396535678654" y="399.0060690425213" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="#234740" stroke="#eee3c9" stroke-width="4" paint-order="stroke">嘉陵路</text>
+<circle cx="530.2448179199833" cy="201.37881285893886" r="7" fill="#366a7b" stroke="#fff9e9" stroke-width="2"><title>四行倉庫 · Day 3</title></circle>
+<text x="530.2448179199833" y="184.37881285893886" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="#234740" stroke="#eee3c9" stroke-width="4" paint-order="stroke">四行倉庫</text>
+<text x="95" y="70" font-family="serif" font-size="20" fill="#234740">N ↑</text><text x="845" y="180" font-family="sans-serif" font-size="14" fill="#234740">黃浦江</text><text x="385" y="153" font-family="sans-serif" font-size="14" fill="#234740">蘇州河</text></svg>

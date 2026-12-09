@@ -1,0 +1,206 @@
+{
+  "coordinate_system": "WGS84",
+  "checked_at": "2026-12-09",
+  "attribution": "© OpenStreetMap contributors; ODbL 1.0. Coordinate extracts and selected representative points; decorative map is not for navigation.",
+  "places": [
+    {
+      "id": "airport",
+      "days": [
+        1,
+        3
+      ],
+      "name": "浦東機場",
+      "lat": 31.1427,
+      "lon": 121.8148,
+      "source": "https://www.openstreetmap.org/way/399613062",
+      "scope_note": "機場範圍代表點；不是特定航廈或出入口。",
+      "coordinate_evidence": "https://mapcarta.com/Shanghai_Pudong_International_Airport"
+    },
+    {
+      "id": "longyang",
+      "days": [
+        1
+      ],
+      "name": "龍陽路",
+      "lat": 31.2042,
+      "lon": 121.55335,
+      "source": "https://www.openstreetmap.org/node/3800385644",
+      "scope_note": "磁浮龍陽路停靠點；不是整條道路中心。",
+      "coordinate_evidence": "https://mapcarta.com/N3800385644"
+    },
+    {
+      "id": "nanjing",
+      "days": [
+        1
+      ],
+      "name": "南京東路",
+      "lat": 31.24025,
+      "lon": 121.48015,
+      "source": "https://www.openstreetmap.org/node/5314250339",
+      "scope_note": "地鐵南京東路站代表點，對應原文轉乘到站。",
+      "coordinate_evidence": "https://mapcarta.com/N5314250339"
+    },
+    {
+      "id": "yuyuan",
+      "days": [
+        1
+      ],
+      "name": "豫園",
+      "lat": 31.22892,
+      "lon": 121.48775,
+      "source": "https://www.openstreetmap.org/way/40036584",
+      "scope_note": "豫園園區中心代表點。",
+      "coordinate_evidence": "https://mapcarta.com/W40036584"
+    },
+    {
+      "id": "nanxiang-food",
+      "days": [
+        1
+      ],
+      "name": "南翔饅頭店",
+      "lat": 31.2285341,
+      "lon": 121.4871017,
+      "source": "https://www.openstreetmap.org/node/2485006011",
+      "scope_note": "豫園旁南翔饅頭店 OSM 店家點。"
+    },
+    {
+      "id": "lvbolang",
+      "days": [
+        1
+      ],
+      "name": "綠波廊",
+      "lat": 31.2284191,
+      "lon": 121.4875436,
+      "source": "https://www.openstreetmap.org/node/5346226598",
+      "scope_note": "豫園旁綠波廊酒樓 OSM 店家點。"
+    },
+    {
+      "id": "fuzhou",
+      "days": [
+        1,
+        2
+      ],
+      "name": "福州路",
+      "lat": 31.2353358,
+      "lon": 121.4766309,
+      "source": "https://www.openstreetmap.org/way/900279889",
+      "scope_note": "採 OSM 道路既有節點，代表書城附近街段，不代表完整步行軌跡。"
+    },
+    {
+      "id": "laozhengxing",
+      "days": [
+        1
+      ],
+      "name": "老正興",
+      "lat": 31.2351312,
+      "lon": 121.4756444,
+      "source": "https://www.openstreetmap.org/node/6768433009",
+      "scope_note": "福州路店 OSM 店家點；米其林資料交叉核對福州路556號。",
+      "coordinate_evidence": "https://guide.michelin.com/gb/en/shanghai-municipality/shanghai/restaurant/lao-zheng-xing-huangpu"
+    },
+    {
+      "id": "qibao",
+      "days": [
+        2
+      ],
+      "name": "七寶老街",
+      "lat": 31.15387,
+      "lon": 121.35014,
+      "source": "https://www.openstreetmap.org/way/1212781236",
+      "scope_note": "七寶古鎮南大街區域代表點；不是整個七寶鎮行政中心。",
+      "coordinate_evidence": "https://mapcarta.com/W1212781236"
+    },
+    {
+      "id": "tianzifang",
+      "days": [
+        2
+      ],
+      "name": "田子坊",
+      "lat": 31.21023,
+      "lon": 121.4641,
+      "source": "https://www.openstreetmap.org/way/293829293",
+      "scope_note": "田子坊區域代表點。",
+      "coordinate_evidence": "https://mapcarta.com/fr/W293829293"
+    },
+    {
+      "id": "jianguo",
+      "days": [
+        2
+      ],
+      "name": "建國中路",
+      "lat": 31.211272,
+      "lon": 121.4641173,
+      "source": "https://www.openstreetmap.org/way/44121335",
+      "scope_note": "田子坊北側道路的 OSM 既有節點；不是精確散步軌跡。"
+    },
+    {
+      "id": "ruijin-road",
+      "days": [
+        2
+      ],
+      "name": "瑞金路",
+      "lat": 31.2129153,
+      "lon": 121.4614703,
+      "source": "https://www.openstreetmap.org/way/12088974",
+      "scope_note": "原文瑞金路採瑞金二路街段既有節點，位於田子坊往瑞金洲際之間。"
+    },
+    {
+      "id": "ruijin-hotel",
+      "days": [
+        2
+      ],
+      "name": "瑞金洲際",
+      "lat": 31.21489,
+      "lon": 121.4597,
+      "source": "https://www.openstreetmap.org/way/490305312",
+      "scope_note": "酒店區域代表點；原文僅經過，標點不代表入住。",
+      "coordinate_evidence": "https://mapcarta.com/32562822"
+    },
+    {
+      "id": "bookcity",
+      "days": [
+        2
+      ],
+      "name": "上海書城",
+      "lat": 31.2352897,
+      "lon": 121.476964,
+      "source": "https://www.openstreetmap.org/node/477661623",
+      "scope_note": "福州路上海書城 OSM 店家點。",
+      "coordinate_evidence": "https://mapcarta.com/N477661623"
+    },
+    {
+      "id": "shuangliao",
+      "days": [
+        3
+      ],
+      "name": "雙遼支路",
+      "lat": 31.2720434,
+      "lon": 121.5122493,
+      "source": "https://www.openstreetmap.org/way/39676284",
+      "scope_note": "採雙遼支路既有道路節點；不冒稱蔥油餅攤的精確位置。"
+    },
+    {
+      "id": "jialing-road",
+      "days": [
+        3
+      ],
+      "name": "嘉陵路",
+      "lat": 31.1439386,
+      "lon": 121.4292655,
+      "source": "https://www.openstreetmap.org/way/232150681",
+      "scope_note": "採嘉陵路既有道路節點，僅表示嘉陵路一帶；非嘉陵菜市場入口或羌餅店位置。"
+    },
+    {
+      "id": "sihang",
+      "days": [
+        3
+      ],
+      "name": "四行倉庫",
+      "lat": 31.24222,
+      "lon": 121.46663,
+      "source": "https://www.openstreetmap.org/way/73897418",
+      "scope_note": "四行倉庫建築代表點。",
+      "coordinate_evidence": "https://mapcarta.com/es/W73897418"
+    }
+  ]
+}

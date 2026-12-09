@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img">
+<defs><pattern id="grain" width="7" height="9" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".6" fill="#204b46" opacity=".13"/><circle cx="5" cy="6" r=".5" fill="#f3e6c8" opacity=".7"/></pattern><pattern id="tiles" width="34" height="18" patternUnits="userSpaceOnUse"><path d="M0 18Q17 -5 34 18" fill="none" stroke="#f3e6c8" stroke-width="2" opacity=".4"/></pattern></defs>
+<path fill="#f3e6c8" d="M0 0h1200v700H0z"/><path d="M0 0h1200v700H0z" fill="#204b46"/>
+<path d="M270 55H930L1110 205V495L930 645H270L90 495V205z" fill="#f3e6c8" stroke="#d7a650" stroke-width="14"/>
+<circle cx="765" cy="205" r="96" fill="#b74431"/>
+<path d="M96 460Q350 365 560 454T1104 444V492L925 638H275L96 492z" fill="#85a99b"/>
+<path d="M135 460l90 -110 72 32 83 -85 98 165zM810 473l80 -89 47 26 45 -55 72 115z" fill="#204b46"/>
+<g transform="translate(586 306) scale(1.1)"><path d="M-150 0Q-70 -12 0 -72Q70 -12 150 0L130 18H-130z" fill="#204b46"/><path d="M-150 0Q0 30 150 0" stroke="#d7a650" stroke-width="8" fill="none"/><path d="M-110 18h220v150h-220z" fill="#b74431"/><path d="M-84 32h168v110H-84z" fill="#f3e6c8"/><path d="M-84 70H84M-84 108H84M-42 32v110M0 32v110M42 32v110" stroke="#204b46" stroke-width="6"/><path d="M-130 168h260v18h-260z" fill="#204b46"/></g><g transform="translate(332 477) scale(0.85)"><path d="M0 0v-180M0 -55l-55 -60M0 -100l45 -60" fill="none" stroke="#204b46" stroke-width="13"/><path d="M-90 -170l25 -70 75 20 55 -35 60 65 -35 65 -80 18 -75 -15z" fill="#d7a650"/><path d="M-55 -200l42 12 35 -30 25 38 37 -5 -13 40 -46 8 -40 -17 -43 8z" fill="#b74431"/></g>
+<path d="M330 551H860M410 580h400" stroke="#f3e6c8" stroke-width="4"/>
+<g fill="none" stroke="#d7a650" stroke-width="3" opacity=".8"><path d="M38 40h155v70H38zM1007 40h155v70h-155zM38 590h155v70H38zM1007 590h155v70h-155z"/><path d="M60 40v70M170 40v70M1030 40v70M1140 40v70M60 590v70M170 590v70M1030 590v70M1140 590v70"/></g><path fill="url(#grain)" d="M0 0h1200v700H0z"/>
+<path d="M24 24h1152v652H24z" fill="none" stroke="#f3e6c8" stroke-width="3"/>
+</svg>

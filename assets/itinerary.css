@@ -1,0 +1,110 @@
+/* Itinerary-specific reading rhythm; poster, palette, map and photos stay shared. */
+.itinerary-page .hero-copy{display:block;max-width:950px}
+.itinerary-page h1{max-width:22em}
+.itinerary-groups{max-width:960px;margin:0 auto;padding:38px 36px 22px}
+.itinerary-group{display:grid;grid-template-columns:90px 1fr;gap:24px;border-bottom:1px dashed var(--line);padding:24px 0}
+.itinerary-group:first-child{padding-top:0}
+.itinerary-group:last-child{border-bottom:0}
+.itinerary-group h3{margin:0;font:700 22px/1.8 var(--serif);color:var(--accent)}
+.itinerary-group h3 strong{display:inline-block;border-bottom:3px solid var(--accent)}
+.itinerary-group ul{margin:0;padding-left:1.25em;font-size:19px;line-height:1.95}
+.itinerary-group li+li{margin-top:15px}
+.itinerary-group li::marker{color:var(--accent)}
+.itinerary-page .ticket dl{grid-template-rows:auto minmax(88px,auto) auto auto}
+@media(max-width:600px){
+ .itinerary-groups{padding:26px 22px 16px}
+ .itinerary-group{display:block;padding:22px 0}
+ .itinerary-group h3{font-size:21px;margin-bottom:14px}
+ .itinerary-group ul{font-size:17px;line-height:1.95;padding-left:1.15em}
+ .itinerary-group li+li{margin-top:15px}
+}
+/* Local street imagery with separate SVG routes. Only the enlargement scrolls. */
+.day-map{margin:28px 36px 0;padding:20px;background:#f7efdf;border:1px solid var(--line);color:var(--ink);min-width:0}
+.day-map figcaption{font:700 23px/1.5 var(--serif);margin:0 0 14px;color:var(--accent)}
+.day-map-open{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in;color:inherit}
+.day-map-open:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.day-map-canvas{display:block;position:relative;width:100%;aspect-ratio:8/5;overflow:hidden;border:1px solid #b9b097}
+.day-map-canvas img{display:block;width:100%;height:auto;max-width:none;max-height:none}
+.day-map-overlay{position:absolute;inset:0;width:100%;height:100%;font-family:var(--sans);pointer-events:none}
+.map-route{fill:none;stroke:#8e493a;stroke-width:6;stroke-linecap:round}
+.map-route.sequence{stroke-dasharray:12 13}
+.map-location{fill:#8e493a;stroke:#fff9e9;stroke-width:3}
+.map-leader{fill:none;stroke:#5b6258;stroke-width:2}
+.map-label rect{fill:#fff9ed;stroke:#a99d81;stroke-width:1.5;fill-opacity:.97}
+.map-label text{fill:#263e35;font-size:34px;font-weight:700}
+.map-label .map-sublabel{font-size:27px;font-weight:500}
+.map-panel-border{stroke:#eee3c9;stroke-width:12}
+.map-inset-area{fill:#fff9ed;fill-opacity:.22;stroke:#263e35;stroke-width:3}
+.map-metro-label,.map-airport text{font-size:32px;font-weight:700;fill:#6f382d;stroke:#fff9ed;stroke-width:9;paint-order:stroke}
+.map-airport path{fill:none;stroke:#6f382d;stroke-width:5}
+.day-map-stops{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:16px;line-height:1.6;margin-top:14px}
+.day-map-stops span{display:block}
+.day-map-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+.legend-sequence::before,.legend-metro::before{content:"";display:inline-block;width:24px;border-top:2px dashed #8e493a;vertical-align:middle;margin-right:6px}
+.legend-metro::before{border-top-style:solid}
+.day-map-note,.day-map-credit{font-size:13px;line-height:1.7;margin:8px 0 0}
+.day-map-credit a{text-underline-offset:3px;color:inherit}
+.lightbox.is-map .lightbox-pane{width:min(1400px,100%);min-width:0}
+.lightbox.is-map .lightbox-image{max-height:calc(100dvh - 130px);overflow:auto;overscroll-behavior:contain}
+.lightbox.is-map .day-map{margin:0;padding:10px;border:0}
+.lightbox.is-map .day-map-canvas{width:1600px;max-width:none;overflow:visible}
+.lightbox.is-map .day-map-canvas img{width:1600px;height:1000px;max-width:none;max-height:none}
+@media(max-width:600px){
+ .day-map{margin:20px 12px 0;padding:12px}
+ .day-map figcaption{font-size:21px}
+ .day-map-stops{font-size:14px;gap:6px 14px}
+ .day-map-legend{font-size:12px;gap:5px 12px}
+ .day-map-note,.day-map-credit{font-size:12px}
+}
+/* Round 6: complete 3:2 prints, with all postal decoration outside the artwork. */
+.itinerary-page .postcard-image,.itinerary-page .cover-poster .postcard-image{aspect-ratio:3/2;object-fit:contain;height:auto}
+.itinerary-page .poster{padding-bottom:46px;background:#eee0bf}
+.itinerary-page .poster-corner{right:16px;bottom:7px;padding:3px 11px;font-size:9px;transform:rotate(-4deg)}
+.itinerary-page .cover-wrap{padding:10px;transform:rotate(1deg)}
+.itinerary-page .taste-label+dd{display:block}
+.itinerary-page .ticket dl{display:block}
+.day-map{--map-ratio:1600/1000;--map-aspect:1.6;--map-height:480px}
+.day-map[data-day-map="2"]{--map-ratio:896/1000;--map-aspect:.896}
+.day-map-viewport{position:relative;height:var(--map-height);overflow:hidden;isolation:isolate;background:#e9dcc1;touch-action:pan-y;border:1px solid #baa888}
+.day-map-viewport>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.day-map-viewport>canvas:active{cursor:grabbing}
+.day-map-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#f2e5cb}
+.day-map-canvas{aspect-ratio:var(--map-ratio);border:0;max-height:100%;width:auto;max-width:100%;height:auto}
+.day-map-fallback .day-map-canvas{height:auto;width:min(100%,calc(var(--map-height) * var(--map-aspect)));max-width:100%}
+.day-map-fallback .day-map-canvas img{height:auto;width:100%;object-fit:contain}
+.day-map-labels{position:absolute;inset:0;pointer-events:none}
+.day-map-pin-label,.day-map-route-label{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:700 14px/1.4 var(--sans);background:#fff8e7;color:#302b21;padding:5px 8px;border:1px solid #9b8969;border-top:3px solid var(--accent);box-shadow:0 2px 3px #54402125}
+.day-map-pin-label small{display:block;font-size:11px;font-weight:500;line-height:1.5}
+.day-map-route-label{font-size:12px;border-top-width:1px;padding:3px 6px}
+.day-map-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.day-map-controls button,.day-map-open{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:7px 13px;border:1px solid #a69475;background:#fff9eb;font:700 14px/1.4 var(--sans);color:var(--ink);width:auto;border-radius:3px}
+.day-map-controls button:disabled{opacity:.45;cursor:default}
+.day-map-controls button:focus-visible,.day-map-open:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.day-map-open{margin-top:10px;font-weight:500;cursor:zoom-in}
+.lightbox.is-map .day-map-canvas{height:auto;max-height:none;max-width:none}
+.lightbox.is-map .day-map-canvas img{width:100%;height:auto;max-width:none;max-height:none}
+@media(max-width:600px){
+ .itinerary-page .cover-wrap{margin:0;padding:7px}
+ .itinerary-page .postcard>.poster{margin:0 8px}
+ .itinerary-page .poster{padding-bottom:39px}
+ .itinerary-page .poster-corner{bottom:5px;right:12px;font-size:8px}
+ .itinerary-page .postcard-heading{gap:12px;padding:23px 16px}
+ .itinerary-page .postmark{width:62px;height:62px;font-size:9px;flex-shrink:0}
+ .itinerary-page .postmark b{font-size:19px}
+ .itinerary-page .day-index{font-size:57px}
+ .itinerary-page .postcard h2{font-size:20px}
+ .day-map{margin:20px 8px 0;padding:10px}
+ .day-map{--map-height:350px}
+ .day-map-pin-label{font-size:13px;padding:4px 6px}
+ .day-map-pin-label small{font-size:10px}
+}
+
+.day-map-label-leader{position:absolute;height:1px;background:#796348;transform-origin:0 50%;pointer-events:none}
+
+.day-map .map-route,.day-map .map-airport path{stroke:var(--accent)}
+.day-map .map-location{fill:var(--accent)}
+.day-map .legend-sequence::before,.day-map .legend-metro::before{border-color:var(--accent)}
+
+.day-map[data-day-map="1"]{--accent:var(--red)}
+.day-map[data-day-map="2"]{--accent:var(--ink)}
+.day-map[data-day-map="3"]{--accent:var(--blue)}
