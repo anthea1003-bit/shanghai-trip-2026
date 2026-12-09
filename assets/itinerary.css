@@ -108,3 +108,11 @@
 .day-map[data-day-map="1"]{--accent:var(--red)}
 .day-map[data-day-map="2"]{--accent:var(--ink)}
 .day-map[data-day-map="3"]{--accent:var(--blue)}
+
+/* Round 7: projected board dimensions set the live stage height in day-map.js. */
+.day-map-number{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;padding:0;border:2px solid #fff8e6;border-radius:50%;background:var(--accent);color:#fff8e6;font:700 17px/1 var(--sans);box-shadow:0 2px 3px #302b2150;pointer-events:auto;z-index:2}
+.day-map-number::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+.day-map-number:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.day-map-labels .day-map-pin-label{z-index:3;max-width:calc(100% - 8px);white-space:normal}
+.lightbox.is-map .day-map-canvas:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.day-map-viewport{box-sizing:content-box}

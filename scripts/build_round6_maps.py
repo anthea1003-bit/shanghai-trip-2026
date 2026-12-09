@@ -116,9 +116,11 @@ def figure(day, config):
 <div class="day-map-labels" aria-hidden="true"></div>
 </div>
 <div class="day-map-controls" role="group" aria-label="地圖視角">
-<button type="button" data-map-action="zoom-in" aria-label="放大地圖">＋</button>
-<button type="button" data-map-action="zoom-out" aria-label="縮小地圖">−</button>
-<button type="button" data-map-action="reset" aria-label="重設地圖視角">重設視角</button>
+<button type="button" data-map-action="zoom-in" disabled aria-label="放大地圖">＋</button>
+<button type="button" data-map-action="zoom-out" disabled aria-label="縮小地圖">−</button>
+<button type="button" data-map-action="rotate-left" disabled aria-label="向左轉地圖">↶</button>
+<button type="button" data-map-action="rotate-right" disabled aria-label="向右轉地圖">↷</button>
+<button type="button" data-map-action="reset" disabled aria-label="重設地圖視角">重設視角</button>
 <button type="button" data-map-action="enable" aria-label="啟用互動 3D 地圖" hidden>啟用 3D</button>
 <button class="day-map-open" type="button" aria-haspopup="dialog" aria-controls="photo-lightbox" aria-label="放大：{description}">放大靜態圖</button>
 </div>

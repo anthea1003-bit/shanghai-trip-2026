@@ -51,7 +51,7 @@ export function project(lon, lat) {
   return [compress(lon - 121.477, 1.6), -compress(lat - 31.228, 1.5)];
 }
 
-export function createMap(places) {
+export function createMap(places, {recoverSetup = false} = {}) {
   const stage = document.querySelector('#map-stage');
   const fallback = document.querySelector('#map-fallback');
   const labelLayer = document.querySelector('#map-labels');
@@ -65,8 +65,10 @@ export function createMap(places) {
   if (!renderer) return debug;
   const events = new AbortController();
   const listen = (target, type, listener) => target.addEventListener(type, listener, {signal:events.signal});
-  stage.prepend(canvas);
   const scene = new THREE.Scene();
+  let frame=0, unobserve=()=>{};
+  try {
+  stage.prepend(canvas);
   const camera = new THREE.OrthographicCamera(-9,9,6,-6,.1,100);
   camera.position.set(0,13,12);
   camera.lookAt(0,0,0);
@@ -137,7 +139,7 @@ export function createMap(places) {
   for(const [text,point] of [['N ↑',new THREE.Vector3(0,.4,-4.5)],['黃浦江',new THREE.Vector3(2.8,.4,.1)],['蘇州河',new THREE.Vector3(-2.7,.4,-1.5)]]) {
     const element=document.createElement('span');element.className='map-pin-label map-water-label';element.textContent=text;labelLayer.append(element);labels.push({element,point});
   }
-  let frame=0, inView=false, userPaused=false, dragging=false, last=0, lost=false;
+  let inView=false, userPaused=false, dragging=false, last=0, lost=false;
   let dirty=true;
   const canDraw=()=>inView&&!document.hidden&&!lost;
   const auto=()=>!reduced.matches&&!userPaused&&!dragging;
@@ -177,9 +179,11 @@ export function createMap(places) {
     const halfW=Math.max(7.5,5.6*aspect),halfH=halfW/aspect;
     camera.left=-halfW;camera.right=halfW;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();dirty=true;sync();
   }
-  const unobserve=observeMap(stage,visible=>{inView=visible;dirty=true;sync();},resize,sync);
+  unobserve=observeMap(stage,visible=>{inView=visible;dirty=true;sync();},resize,sync);
   listen(reduced,'change',()=>{dirty=true;toggle.hidden=reduced.matches;sync();});
   toggle.hidden=reduced.matches;
+  toggle.textContent=userPaused?'繼續自轉':'暫停自轉';
+  toggle.setAttribute('aria-pressed',String(userPaused));
   listen(toggle,'click',()=>{userPaused=!userPaused;toggle.textContent=userPaused?'繼續自轉':'暫停自轉';toggle.setAttribute('aria-pressed',String(userPaused));sync();});
   let startX=0,startY=0,startRotation=0,pointer=null;
   listen(canvas,'pointerdown',event=>{
@@ -211,4 +215,14 @@ export function createMap(places) {
   }});
   debug.mode='webgl';resize();
   return debug;
+  } catch(error) {
+    // Only the itinerary opts into setup recovery; keep the home page's default path.
+    if(recoverSetup) {
+      cancelAnimationFrame(frame);unobserve();events.abort();
+      disposeMapResources(renderer,scene);labelLayer.replaceChildren();
+      labelLayer.hidden=false;fallback.hidden=false;toggle.hidden=true;
+      debug.mode='static';debug.running=false;
+    }
+    throw error;
+  }
 }

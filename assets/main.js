@@ -36,34 +36,11 @@ async function loadPostcards(configURL = new URL('./postcards.json', import.meta
   } catch { /* Keep the static artwork if config is unavailable or invalid. */ }
 }
 
-import {createMap} from './map.js';
-
 // Corrected local fallback shares the same verified marker set as the 3D map.
 const mapFallback = document.querySelector('#map-fallback');
 if (mapFallback) mapFallback.src = new URL('./maps/overview.svg', import.meta.url).href;
 const isItinerary = document.body.classList.contains('itinerary-page');
 loadPostcards(new URL(isItinerary ? './postcards-itinerary.json' : './postcards.json', import.meta.url));
-try {
-  const response = await fetch(new URL('./map-places.json', import.meta.url));
-  if (response.ok) {
-    const {places} = await response.json();
-    const list = document.querySelector('#map-place-list');
-    for (const day of [1,2,3]) {
-      const p = document.createElement('p');
-      p.className = `day-${day}`;
-      p.textContent = places.filter(place => place.days.includes(day)).map(place => place.name).join('・');
-      list.append(p);
-    }
-    if (isItinerary) {
-      const {initializeDayMaps} = await import('./day-map.js');
-      await initializeDayMaps(places);
-    } else createMap(places);
-  }
-} catch {
-  // The complete static map and native day links remain available without WebGL/JS.
-  window.__mapDebug = {mode:'static',frames:0,running:false};
-}
-
 // Pack mixed portrait/landscape prints in DOM order; intrinsic dimensions reserve space.
 for (const wall of document.querySelectorAll('.photo-wall')) {
   const arrange = () => {
@@ -142,3 +119,31 @@ lightbox.addEventListener('keydown', event => {
     }
   }
 });
+
+// Bind photos and static-map dialogs before any map module or network await.
+async function initializeMaps() {
+  try {
+    const response = await fetch(new URL('./map-places.json', import.meta.url));
+    if (response.ok) {
+      const {places} = await response.json();
+      const list = document.querySelector('#map-place-list');
+      for (const day of [1,2,3]) {
+        const p = document.createElement('p');
+        p.className = `day-${day}`;
+        p.textContent = places.filter(place => place.days.includes(day)).map(place => place.name).join('・');
+        list.append(p);
+      }
+      if (isItinerary) {
+        const {initializeDayMaps} = await import('./day-map.js');
+        await initializeDayMaps(places);
+      } else {
+        const {createMap} = await import('./map.js');
+        createMap(places);
+      }
+    }
+  } catch {
+    // The complete static map and native day links remain available without WebGL/JS.
+    window.__mapDebug = {mode:'static',frames:0,running:false};
+  }
+}
+void initializeMaps();

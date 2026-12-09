@@ -308,6 +308,12 @@ def main():
         nonlocal reference_count
         ref = ref.strip()
         parts = urlsplit(ref)
+        # Offline Node checks use built-in modules, not downloadable site resources.
+        # Keep this narrow: only scripts/, exact builtins used here, no query/fragment.
+        if (owner.parent == ROOT / 'scripts' and parts.scheme == 'node'
+                and parts.path in {'assert/strict', 'fs', 'fs/promises', 'vm', 'url'}
+                and not (parts.netloc or parts.query or parts.fragment)):
+            return
         if parts.netloc or parts.scheme in {'http', 'https'}:
             errors.append(f'外部資源或連結：{owner.relative_to(ROOT)} → {ref}')
             return

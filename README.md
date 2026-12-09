@@ -126,3 +126,22 @@ python3 scripts/verify_day_maps.py
 在瀏覽器開發工具讀 `window.__dayMaps`：`maps` 包含 `overview` 與三天，每張提供 `initialized`、`initializing`（每日）、`visible`、`running`、`frames`、`contextCount`；最外層提供 `liveContexts` 與 `peakContexts`。每日狀態另含 `zoom`、`yaw`、`pitch` 與 `mode`；無互動時 `running` 應為 false 且 frames 不再增加。開場示意圖自身資訊仍在 `window.__mapDebug`。
 
 12/6 依「雙遼支路 → 嘉陵路 → 四行倉庫」編號，蘇州河標於四行倉庫；12/5 七寶保留「地鐵 9 號線・七寶站」，起點不明所以不畫地鐵線。12/4 龍陽路至南京東路為地鐵 2 號線實線，其餘弧線只表示前後順序。12/4、12/6 保留往浦東機場圖邊箭頭。不新增店家或地鐵站座標。
+
+## 第七輪：每日地圖預設視角與恢復
+
+相機與舞台的唯一參數來源為 `assets/day-map.js` 的 `DEFAULT_VIEW`，`defaultLayout()` 與 `applyDayCamera()` 同時供瀏覽器和離線檢查使用：俯角 50°、水平偏轉 20°、板面投影寬度 92%。舞台依板面投影比例調高，至少 300px；不加入入場動畫，維持按需繪製。數字小牌固定 32px、字級 17px，碰撞時移位加引線，原座標不移；點編號或放大可看地名與副標。鍵盤可使用左右旋轉按鈕；聚焦 canvas 後支援左右鍵、＋／−、Home 重設。
+
+每日控制按鈕在 HTML 預設 disabled，首個可見 3D frame 成功後才啟用；manifest／初始化失敗仍可使用靜態圖與燈箱。context lost 會顯示備援，200ms 後若仍可見就重建；分頁返回可見時也會嘗試，包含開場示意圖在內最多兩個 context。永久初始化失敗可由「啟用 3D」手動重試。照片與靜態地圖燈箱先綁定，再啟動地圖網路請求。
+
+`window.__dayMaps.maps` 每張（含 overview）另提供 `contextLostCount`、`rebuildCount`、`buttonsEnabled`；重建次數只計成功建立過之後再次成功的場景，不把第一次初始化算重建。每日 controls 等首幀成功；overview 的 buttonsEnabled 表示自轉按鈕可見且場景存在（減少動態下為 false）。數字小牌的 `aria-label` 含完整地名與副標。
+
+離線檢查（無下載、無新增套件）：
+
+```sh
+node scripts/verify_day_map_view.mjs
+node --experimental-vm-modules scripts/verify_day_map_lifecycle.mjs
+```
+
+第一支使用實際 THREE 相機及獨立正交投影方程，檢查三日 375／768／1024 舞台寬與額外 279／301 窄舞台的四角、每個編號與不重疊小牌；第二支以模擬 DOM／GPU 邊界執行真實模組，檢查恢復、配額、初始化失敗、按鈕、閒置繪圖與慢網路燈箱。它們不代表實際 Safari、觸控或畫面驗收。第七輪 Playwright 導航無回應，這些實機項目仍待 Tech Lead 驗收；本輪不含發布。
+
+地圖 HTML 產生器 `build_round6_maps.py` 已同步停用屬性與旋轉按鈕；本輪只讀呼叫 figure 核對輸出，未重建或修改任何圖檔。
