@@ -21,7 +21,7 @@ for(const [id,config] of Object.entries(manifest.interactive)) {
     assert(ratio>=.88&&ratio<=.96,`day${id}/${width}: board width ratio ${ratio}`);
     for(const p of corners)assert(p.x>=0&&p.x<=width&&p.y>=0&&p.y<=height);
     const pins=config.points.map(point=>{
-      const world=boardPoint(point,config);world.y+=view.badgeHeight;
+      const world=boardPoint(point,config);world.y+=point.showNumber===false?.1:view.badgeHeight;
       const p=project(world);
       assert(p.x>=0&&p.x<=width&&p.y>=0&&p.y<=height&&Math.abs(p.depth)<=1,`offstage pin ${point.number}`);
       // Independent camera right/up dot products, without THREE projection helpers.
@@ -29,16 +29,17 @@ for(const [id,config] of Object.entries(manifest.interactive)) {
       const up=-Math.sin(view.pitch)*Math.sin(view.yaw)*world.x+Math.cos(view.pitch)*(world.y-target.y)-Math.sin(view.pitch)*Math.cos(view.yaw)*world.z;
       const analyticY=height/2-up*width/(2*halfW);
       assert(Math.hypot(p.x-analyticX,p.y-analyticY)<1e-8);
-      return {number:point.number,name:point.name,...p};
+      return {number:point.number,name:point.name,showNumber:point.showNumber,...p};
     });
-    const badges=placeNumberLabels(pins,width,height);
+    const numberedPins=pins.filter(p=>p.showNumber!==false);
+    const badges=placeNumberLabels(numberedPins,width,height);
     badges.forEach((box,i)=>{
-      assert.equal(box.w,numberBadgeWidth(pins[i].number));
+      assert.equal(box.w,numberBadgeWidth(numberedPins[i].number));
       assert(box.x>=0&&box.y>=0&&box.x+box.w<=width&&box.y+box.h<=height);
       for(const other of badges.slice(i+1))assert(!(box.x<other.x+other.w&&box.x+box.w>other.x&&box.y<other.y+other.h&&box.y+box.h>other.y),'number collision');
     });
     console.log(`day${id} stage=${width}x${height}: board=${ratio.toFixed(6)}; all corners / numbered pins in stage; badges=${badges.length}, no overlaps`);
-    pins.forEach((p,i)=>console.log(`  ${p.number} ${p.name}: pin=(${p.x.toFixed(3)},${p.y.toFixed(3)}), badge=(${(badges[i].x+badges[i].w/2).toFixed(3)},${(badges[i].y+view.badgePixels/2).toFixed(3)})`));
+    numberedPins.forEach((p,i)=>console.log(`  ${p.number} ${p.name}: pin=(${p.x.toFixed(3)},${p.y.toFixed(3)}), badge=(${(badges[i].x+badges[i].w/2).toFixed(3)},${(badges[i].y+view.badgePixels/2).toFixed(3)})`));
     result.push({day:id,width,height,ratio,corners,pins,badges});
   }
 }

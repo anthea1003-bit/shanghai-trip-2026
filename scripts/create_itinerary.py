@@ -31,8 +31,10 @@ def main():
     body = raw.split('\n---', 1)[1].strip()
     sections = re.split(r'^## ', body, flags=re.M)
     opening = sections[0].strip().split('\n\n')
-    title, date = opening[0].removeprefix('# '), opening[1]
-    rows = [[c.strip() for c in line.strip('| ').split('|')] for line in opening[2].splitlines() if not re.match(r'\|\s*---', line)]
+    title, date, lodging = opening[0].removeprefix('# '), opening[1], opening[2]
+    if not lodging.startswith('住宿：'):
+        raise ValueError('Expected source lodging note below date')
+    rows = [[c.strip() for c in line.strip('| ').split('|')] for line in opening[3].splitlines() if not re.match(r'\|\s*---', line)]
     home = (ROOT / 'index.html').read_text()
     artwork = json.loads((ROOT / 'assets/postcards-itinerary.json').read_text())
     def print_artwork(markup, slot):
@@ -89,7 +91,7 @@ def main():
 <main id="top">
 <section class="hero" aria-labelledby="title">
 <div class="hero-word" aria-hidden="true">SHANGHAI<span>上海</span></div>
-<div class="hero-grid"><div class="hero-copy"><p class="date-line">{inline(date)}</p><h1 id="title">{inline(title)}</h1></div>{cover}</div>
+<div class="hero-grid"><div class="hero-copy"><p class="date-line">{inline(date)}</p><p class="lodging-note">{inline(lodging)}</p><h1 id="title">{inline(title)}</h1></div>{cover}</div>
 {map_html}</section>
 <section class="overview" aria-labelledby="overview-title"><div class="section-label"><h2 id="overview-title">路線</h2><span>2026.12.04–12.06</span></div><div class="tickets">{chr(10).join(tickets)}</div></section>
 <div class="daily-stories" id="travel-itinerary">{chr(10).join(days)}</div>

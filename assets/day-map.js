@@ -60,6 +60,23 @@ export function boardPoint(point, config) {
     config.board.surfaceY, (pixel[1] / config.height - .5) * config.board.height);
 }
 
+// Each map owns a rolling recovery budget. Time alone never unlocks a stopped map.
+function contextRecoveryBudget() {
+  let attempts=[],pending=false,locked=false;
+  return {
+    lost(){pending=true;},
+    allow(manual=false) {
+      if(manual){attempts=[];pending=false;locked=false;return true;}
+      if(locked)return false;
+      if(!pending)return true;
+      const now=performance.now();
+      attempts=attempts.filter(time=>now-time<10000);
+      if(attempts.length>=3){locked=true;return false;}
+      attempts.push(now);pending=false;return true;
+    }
+  };
+}
+
 export async function initializeDayMaps(places) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const controllers = [];
@@ -78,6 +95,11 @@ export async function initializeDayMaps(places) {
     debug.peakContexts = Math.max(debug.peakContexts, count());
   }
   const summaryStage = document.querySelector('#map-stage');
+  const summaryRecovery=contextRecoveryBudget();
+  const summaryEnable=document.createElement('button');
+  summaryEnable.type='button';summaryEnable.className='map-retry';summaryEnable.textContent='啟用 3D';summaryEnable.hidden=true;
+  summaryEnable.setAttribute('aria-label','啟用互動 3D 地圖');
+  document.querySelector('#rotation-toggle').parentElement.append(summaryEnable);
   let summary = null, summaryFrames = 0, summaryBuilds = 0, summaryRetry = 0;
   const summaryState = {id:'overview', visible:false, mode:'static',contextLostCount:0,rebuildCount:0};
   Object.defineProperties(summaryState, {
@@ -89,10 +111,15 @@ export async function initializeDayMaps(places) {
   });
   const opening = {stage:summaryStage,live:false,dispose(reason) {
     clearTimeout(summaryRetry);summaryRetry=0;
+    opening.live=false;
     summaryFrames += summary?.frames || 0; summary?.dispose?.(); summary=null;
-    opening.live=false; summaryState.mode=reason;
-  },ensure() {
+    summaryState.mode=reason;
+  },ensure(manual=false) {
     if (opening.live || document.hidden) return;
+    if(!summaryRecovery.allow(manual)) {
+      summaryState.mode='static';summaryEnable.hidden=false;return;
+    }
+    summaryEnable.hidden=true;
     acquire(opening);
     try {
       summary=createMap(places,{recoverSetup:true});
@@ -106,11 +133,12 @@ export async function initializeDayMaps(places) {
       document.querySelector('#rotation-toggle').hidden=true;
     }
   }};
+  summaryEnable.addEventListener('click',()=>opening.ensure(true));
   controllers.push(opening); debug.maps.push(summaryState);
   // Capture also observes non-bubbling WebGL events; the home page never installs this.
   summaryStage.addEventListener('webglcontextlost',()=>{
-    if(!opening.live)return;
-    summaryState.contextLostCount++;summaryState.mode='context-lost';
+    if(!opening.live||summaryRetry)return;
+    summaryState.contextLostCount++;summaryState.mode='context-lost';summaryRecovery.lost();
     summaryRetry=setTimeout(()=>{
       opening.dispose('context-lost');
       if(summaryState.visible)opening.ensure();
@@ -138,6 +166,7 @@ export async function initializeDayMaps(places) {
     const enable=figure.querySelector('[data-map-action="enable"]');
     const controls=[...figure.querySelectorAll('[data-map-action]')].filter(b=>b!==enable);
     const state={id,initialized:false,initializing:false,running:false,frames:0,visible:false,mode:'static',zoom:DEFAULT_VIEW.zoom,yaw:DEFAULT_VIEW.yaw,pitch:DEFAULT_VIEW.pitch,contextLostCount:0,rebuildCount:0};
+    const recovery=contextRecoveryBudget();
     Object.defineProperty(state,'contextCount',{enumerable:true,get:count});
     Object.defineProperty(state,'buttonsEnabled',{enumerable:true,get:()=>controls.every(button=>!button.disabled)});
     debug.maps.push(state);
@@ -242,6 +271,12 @@ export async function initializeDayMaps(places) {
       const points=new Map();
       config.points.forEach(point => {
         const position=boardPoint(point,config);points.set(point.id,position);
+        if(point.showNumber===false) {
+          const dot=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),pinMaterial);
+          dot.position.copy(position);dot.position.y+=.1;group.add(dot);
+          label(point.name,dot.position.clone());
+          return;
+        }
         const stem=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,DEFAULT_VIEW.stemHeight,8),pinMaterial);
         stem.position.copy(position);stem.position.y+=DEFAULT_VIEW.stemHeight/2;group.add(stem);
         const head=new THREE.Mesh(new THREE.SphereGeometry(DEFAULT_VIEW.headRadius,12,8),pinMaterial);
@@ -250,6 +285,7 @@ export async function initializeDayMaps(places) {
         const element=document.createElement('button');element.type='button';element.className='day-map-number';
         const numberText=point.number ?? '轉乘';
         element.textContent=point.number ?? '↔';element.style.width=`${numberBadgeWidth(point.number)}px`;
+        if(numberBadgeWidth(point.number)>DEFAULT_VIEW.badgePixels)element.classList.add('is-wide');
         element.setAttribute('aria-label',`${numberText} ${point.name} ${point.subtitle||''}`.trim());
         element.setAttribute('aria-expanded','false');
         const name=document.createElement('span');name.className='day-map-pin-label';name.textContent=`${numberText}　${point.name}`;
@@ -278,8 +314,9 @@ export async function initializeDayMaps(places) {
         label(config.airport.label,position.clone().add(new THREE.Vector3(-.65,.15,0)),'day-map-route-label');
       }
     }
-    function ensure() {
+    function ensure(manual=false) {
       if (controller.live||failed||!state.visible||document.hidden||(reduced.matches&&!active)) return;
+      if(!recovery.allow(manual)){state.mode='static';updateButtons();return;}
       acquire(controller);state.initializing=true;state.mode='loading';updateButtons();
       try {
       const token=++generation;canvas=document.createElement('canvas');
@@ -294,7 +331,7 @@ export async function initializeDayMaps(places) {
       events=new AbortController();
       bindGestures(events.signal);
       canvas.addEventListener('webglcontextlost',event=>{
-        event.preventDefault();state.contextLostCount++;dispose('context-lost');
+        event.preventDefault();state.contextLostCount++;recovery.lost();dispose('context-lost');
         // A reclaimed GPU context is transient. Visibility return also calls ensure().
         retry=setTimeout(()=>{retry=0;ensure();},200);
       },{signal:events.signal});
@@ -352,7 +389,7 @@ export async function initializeDayMaps(places) {
     }
     figure.addEventListener('click',event=>{
       const action=event.target.closest('[data-map-action]')?.dataset.mapAction;
-      if(action==='enable'){active=true;failed=false;ensure();}
+      if(action==='enable'){active=true;failed=false;ensure(true);}
       if(action==='zoom-in')zoom(1.45);
       if(action==='zoom-out')zoom(1/1.45);
       if(action==='rotate-left'){state.yaw-=Math.PI/12;schedule();}

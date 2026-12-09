@@ -74,7 +74,7 @@ function harness(options={}) {
   const photo=append(document.body,'button',{class:'photo-print'});append(photo,'img',{});
   const lightbox=append(document.body,'dialog',{id:'photo-lightbox'});append(lightbox,'div',{class:'lightbox-image'});append(lightbox,'button',{class:'lightbox-close'});
   const reduced=new Events();reduced.matches=!!options.reduced;
-  const intersections=[],resizes=[],frames=new Map(),timers=new Map(),textures=[],canvases=[],resources=new Set();let next=0,activeGPU=0,peakGPU=0,disposedRenderers=0;
+  const intersections=[],resizes=[],frames=new Map(),timers=new Map(),textures=[],canvases=[],resources=new Set();let next=0,activeGPU=0,peakGPU=0,disposedRenderers=0,now=100;
   const controls={throwShape:false,throwRenderer:false,throwRender:false,textureError:false,manifestFail:false};Object.assign(controls,options);
   class IntersectionObserver {constructor(fn){this.fn=fn;this.targets=new Set();intersections.push(this);}observe(el){this.targets.add(el);}disconnect(){this.targets.clear();}}
   class ResizeObserver {constructor(fn){this.fn=fn;this.targets=new Set();resizes.push(this);}observe(el){this.targets.add(el);}disconnect(){this.targets.clear();}}
@@ -89,9 +89,9 @@ function harness(options={}) {
   class Shape extends THREE.Shape {constructor(...args){if(controls.throwShape)throw Error('injected createMap scene failure');super(...args);}}
   class AbortController {constructor(){this.signal=new Events();}abort(){this.signal.dispatchEvent({type:'abort'});}}
   const window={ResizeObserver};
-  const context=vm.createContext({console,URL,Math,Map,Set,Object,Array,String,Number,Error,performance:{now:()=>100},document,window,innerHeight:800,devicePixelRatio:2,AbortController,IntersectionObserver,ResizeObserver,matchMedia:()=>reduced,
+  const context=vm.createContext({console,URL,Math,Map,Set,Object,Array,String,Number,Error,performance:{now:()=>now},document,window,innerHeight:800,devicePixelRatio:2,AbortController,IntersectionObserver,ResizeObserver,matchMedia:()=>reduced,
     fetch:async url=>{if(options.slowFetch)return new Promise(()=>{});if(controls.manifestFail)throw Error('injected fetch failure');return {ok:true,json:async()=>String(url).includes('manifest')?manifest:String(url).includes('map-places')?{places}:{}};},
-    requestAnimationFrame:fn=>{const id=++next;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),setTimeout:fn=>{const id=++next;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)});
+    requestAnimationFrame:fn=>{const id=++next;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),setTimeout:(fn,delay=0)=>{const id=++next;timers.set(id,{fn,due:now+delay});return id;},clearTimeout:id=>timers.delete(id)});
   const exported={...THREE,WebGLRenderer,TextureLoader,Shape};
   // Track real Three resources without replacing their geometry/material behavior.
   for(const [name,Type] of Object.entries(THREE))if(/(?:Geometry|Material)$/.test(name)&&typeof Type==='function') {
@@ -109,14 +109,28 @@ function harness(options={}) {
     visible(el,value=true){for(const observer of [...intersections])if(observer.targets.has(el))observer.fn([{target:el,isIntersecting:value}]);},
     visibility(hidden){document.hidden=hidden;document.dispatchEvent({type:'visibilitychange'});},
     flushTextures(){for(const fn of textures.splice(0))fn();},
-    flushTimers(){const pending=[...timers.values()];timers.clear();for(const fn of pending)fn();},
+    advance(ms){assert.ok(ms>=0);now+=ms;},
+    flushTimers(){const pending=[...timers.entries()].sort((a,b)=>a[1].due-b[1].due);for(const [id,{fn,due}] of pending){if(!timers.delete(id))continue;now=Math.max(now,due);fn();}},
     frame(){const pending=[...frames.values()];frames.clear();for(const fn of pending)fn(116);},
     state(id){return window.__dayMaps.maps.find(m=>m.id===id);},
     viewport(id){return figures.find(f=>f.dataset.dayMap===id).querySelector('.day-map-viewport');}
   };
 }
 async function initialized(options={}){const h=harness(options);const module=await h.load('assets/day-map.js');await module.initializeDayMaps(places);return h;}
+function assertObservableFields(target,id) {
+  const state=target.state(id);
+  const common=['id','visible','mode','contextLostCount','rebuildCount','initialized','buttonsEnabled','running','frames','contextCount'];
+  for(const key of [...common,...(id==='overview'?[]:['initializing','zoom','yaw','pitch'])]) {
+    assert.ok(Object.keys(state).includes(key),`${id}: observable field ${key} retained`);
+    assert.notEqual(state[key],undefined,`${id}: observable field ${key} readable`);
+  }
+  assert.equal(state.contextCount,target.window.__dayMaps.liveContexts);
+}
 const h=await initialized();
+check('overview and daily maps retain every existing observable debug field',()=>{
+  for(const id of ['overview','1','2','3'])assertObservableFields(h,id);
+  assert.equal(h.window.__dayMaps.peakContexts,0);assert.equal(h.window.__dayMaps.liveContexts,0);
+});
 check('day controls disabled before successful initialization',()=>{for(const id of ['1','2','3'])assert.equal(h.state(id).buttonsEnabled,false);});
 h.visible(h.viewport('1'));h.flushTextures();h.frame();
 check('successful first render enables controls and hides fallback',()=>{assert.equal(h.state('1').mode,'webgl');assert.equal(h.state('1').buttonsEnabled,true);assert.equal(h.viewport('1').querySelector('.day-map-fallback').hidden,true);});
@@ -131,7 +145,16 @@ h.visibility(true);h.viewport('1').querySelector('canvas').dispatchEvent({type:'
 check('hidden document does not rebuild context',()=>assert.equal(h.window.__dayMaps.liveContexts,0));
 h.visibility(false);h.flushTextures();h.frame();
 check('visibility return rebuilds previously visible map',()=>{assert.equal(h.state('1').contextLostCount,2);assert.equal(h.state('1').rebuildCount,2);assert.equal(h.state('1').mode,'webgl');});
-h.visible(h.viewport('2'));h.flushTextures();h.frame();h.visible(h.viewport('3'));h.flushTextures();h.frame();h.visible(h.stage);h.frame();
+h.visible(h.viewport('2'));h.flushTextures();h.frame();
+check('day two renders each timeline badge once and retains three unnumbered place labels',()=>{
+  const stage=h.viewport('2');
+  assert.deepEqual(stage.querySelectorAll('.day-map-number').map(el=>el.textContent),['2–4','5','6–7','8']);
+  const labels=stage.querySelectorAll('.day-map-pin-label');
+  for(const name of ['建國中路','瑞金路','外灘']) {
+    const label=labels.find(el=>el.textContent===name);assert.ok(label,`${name} unnumbered label`);assert.equal(label.hidden,false);
+  }
+});
+h.visible(h.viewport('3'));h.flushTextures();h.frame();h.visible(h.stage);h.frame();
 check('three daily maps and overview share maximum two live contexts',()=>{assert.ok(h.window.__dayMaps.liveContexts<=2);assert.ok(h.window.__dayMaps.peakContexts<=2);assert.ok(h.peakGPU<=2);assert.equal(h.activeGPU,h.window.__dayMaps.liveContexts);});
 const evicted=h.window.__dayMaps.maps.find(state=>state.id!=='overview'&&state.mode==='evicted');assert.ok(evicted);h.visible(h.viewport(evicted.id));h.flushTextures();h.frame();
 check('evicted map rebuilds on re-entry and preserves context budget',()=>{assert.equal(evicted.mode,'webgl');assert.ok(evicted.rebuildCount>=1);assert.ok(h.activeGPU<=2);});
@@ -161,6 +184,63 @@ lostOverview.visibility(true);loseOverview(lostOverview);lostOverview.flushTimer
 check('hidden overview loss releases GPU until visibility return',()=>{assert.equal(lostOverview.state('overview').contextLostCount,2);assert.equal(lostOverview.activeGPU,0);assert.equal(lostOverview.window.__dayMaps.liveContexts,0);});
 lostOverview.visibility(false);lostOverview.visible(lostOverview.stage);lostOverview.frame();
 check('overview visibility return rebuilds and updates observable counters',()=>{assert.equal(lostOverview.state('overview').rebuildCount,2);assert.equal(lostOverview.state('overview').mode,'webgl');assert.equal(lostOverview.state('overview').initialized,true);assert.equal(lostOverview.state('overview').buttonsEnabled,true);});
+function recoverLoss(target,id) {
+  if(id==='overview')loseOverview(target);
+  else target.viewport(id).querySelector('canvas').dispatchEvent({type:'webglcontextlost'});
+  target.flushTimers();target.flushTextures();target.frame();
+}
+function enableButton(target,id) {
+  return id==='overview'?target.toggle.parentElement.children.find(el=>el.tagName==='BUTTON'&&el.textContent==='啟用 3D'):
+    target.figures.find(f=>f.dataset.dayMap===id).querySelector('[data-map-action="enable"]');
+}
+for(const id of ['1','overview']) {
+  const limited=await initialized(),stage=id==='overview'?limited.stage:limited.viewport(id);
+  limited.visible(stage);limited.visible(stage);limited.flushTextures();limited.frame();
+  for(let i=0;i<3;i++)recoverLoss(limited,id);
+  check(`${id}: permits exactly three automatic context-loss rebuilds in ten seconds`,()=>{
+    assert.equal(limited.state(id).rebuildCount,3);assert.equal(limited.state(id).mode,'webgl');
+  });
+  recoverLoss(limited,id);
+  check(`${id}: fourth recovery stays static with manual enable and releases GPU`,()=>{
+    assertObservableFields(limited,id);
+    assert.equal(limited.state(id).rebuildCount,3);assert.equal(limited.state(id).contextLostCount,4);
+    assert.equal(limited.state(id).mode,'static');assert.equal(limited.state(id).initialized,false);
+    assert.equal(limited.state(id).buttonsEnabled,false);assert.equal(limited.activeGPU,0);
+    assert.equal(enableButton(limited,id).hidden,false);assert.equal(enableButton(limited,id).disabled,false);
+    assert.equal((id==='overview'?limited.fallback:stage.querySelector('.day-map-fallback')).hidden,false);
+    assert.equal(limited.timers.size,0);
+  });
+  limited.advance(20000);limited.visible(stage,false);limited.visible(stage);
+  limited.visibility(true);limited.visibility(false);limited.flushTimers();limited.flushTextures();limited.frame();
+  check(`${id}: elapsed time, intersection and visibility cannot bypass manual lock`,()=>{
+    assert.equal(limited.state(id).rebuildCount,3);assert.equal(limited.state(id).mode,'static');assert.equal(limited.activeGPU,0);
+  });
+  limited.visible(limited.viewport('2'));limited.flushTextures();limited.frame();recoverLoss(limited,'2');
+  check(`${id}: another map has an independent recovery budget`,()=>{
+    assert.equal(limited.state('2').rebuildCount,1);assert.equal(limited.state('2').mode,'webgl');
+    assert.equal(limited.state(id).mode,'static');
+  });
+  enableButton(limited,id).click();limited.flushTextures();limited.frame();
+  check(`${id}: explicit enable restores WebGL and hides retry button`,()=>{
+    assert.equal(limited.state(id).rebuildCount,4);assert.equal(limited.state(id).mode,'webgl');assert.equal(enableButton(limited,id).hidden,true);
+  });
+  for(let i=0;i<4;i++)recoverLoss(limited,id);
+  check(`${id}: manual retry starts a fresh three-attempt budget`,()=>{
+    assert.equal(limited.state(id).rebuildCount,7);assert.equal(limited.state(id).mode,'static');
+    assert.ok(limited.window.__dayMaps.peakContexts<=2);assert.ok(limited.peakGPU<=2);
+  });
+  const sliding=await initialized(),slidingStage=id==='overview'?sliding.stage:sliding.viewport(id);
+  sliding.visible(slidingStage);sliding.visible(slidingStage);sliding.flushTextures();sliding.frame();
+  recoverLoss(sliding,id);sliding.advance(3800);recoverLoss(sliding,id);sliding.advance(3800);recoverLoss(sliding,id);
+  sliding.advance(1800);recoverLoss(sliding,id);
+  check(`${id}: attempt exactly ten seconds old expires from rolling budget`,()=>{
+    assert.equal(sliding.state(id).rebuildCount,4);assert.equal(sliding.state(id).mode,'webgl');
+  });
+  recoverLoss(sliding,id);
+  check(`${id}: sliding window retains the three more recent attempts`,()=>{
+    assert.equal(sliding.state(id).rebuildCount,4);assert.equal(sliding.state(id).mode,'static');
+  });
+}
 const bad=await initialized({throwShape:true});bad.visible(bad.stage);
 check('createMap exception releases actual GPU and logical quota',()=>{assert.equal(bad.window.__dayMaps.liveContexts,0);assert.equal(bad.activeGPU,0);assert.equal(bad.fallback.hidden,false);assert.equal(bad.toggle.hidden,true);});
 bad.controls.throwShape=false;bad.visible(bad.viewport('1'));bad.flushTextures();bad.frame();

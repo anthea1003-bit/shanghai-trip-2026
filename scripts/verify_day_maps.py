@@ -20,13 +20,13 @@ EXPECTED = {
         ('bookcity', 121.476964, 31.2352897), ('nanjing', 121.48015, 31.24025),
         ('bund', 121.4860368, 31.2403257)],
     3: [('shuangliao', 121.5122493, 31.2720434), ('jialing-road', 121.4292655, 31.1439386),
-        ('sihang', 121.46663, 31.24222)],
+        ('sihang', 121.46663, 31.24222), ('jingan-hotel', 121.4486843, 31.2464778)],
 }
-NUMBERS = {1: [None, '1', '2–5', '6', '7', '8', '9'], 2: ['2', '5', '5', '5', '6', '8', '8'], 3: ['1', '3', '4']}
+NUMBERS = {1: [None, '1', '2–5', '6', '7', '8', '9'], 2: ['2–4', '5', '5', '5', '6–7', '8', '8'], 3: ['1', '3', '4', '5–6']}
 NAMES = {'bund': '外灘', 'peoples-square': '人民廣場', 'peace-hotel': '和平飯店', 'longyang': '龍陽路', 'nanjing': '南京東路', 'yuyuan': '豫園',
          'laozhengxing': '老正興（福州路）', 'qibao': '七寶老街', 'tianzifang': '田子坊',
          'jianguo': '建國中路', 'ruijin-road': '瑞金路', 'bookcity': '上海書城（福州路）',
-         'shuangliao': '雙遼支路', 'jialing-road': '嘉陵路', 'sihang': '四行倉庫'}
+         'shuangliao': '雙遼支路', 'jialing-road': '嘉陵路', 'sihang': '四行倉庫', 'jingan-hotel': '上海靜安洲際酒店'}
 SUBTITLES = {'yuyuan': '綠波廊、南翔饅頭店、豫園老街', 'qibao': '地鐵 9 號線・七寶站', 'sihang': '蘇州河'}
 COLORS = {1: '#ac3d2b', 2: '#234740', 3: '#366a7b'}
 
@@ -44,7 +44,7 @@ def main():
     page = (ROOT / 'itinerary/index.html').read_text()
     errors, cached_tiles = [], set()
     places = {p['id']: p for p in json.loads((ROOT / 'assets/map-places.json').read_text())['places']}
-    for key in ['bund', 'peoples-square', 'peace-hotel']:
+    for key in ['bund', 'peoples-square', 'peace-hotel', 'jingan-hotel']:
         if places[key].get('itineraryOnly') is not True:
             errors.append(f'{key}: missing itinerary-only flag')
     # Re-read downloaded official OSM data, including way membership, instead of
@@ -60,6 +60,14 @@ def main():
             errors.append(f'{key}: representative node outside source way')
         if places[key]['source'] != f'https://www.openstreetmap.org/{obj.tag}/{obj.get("id")}':
             errors.append(f'{key}: incorrect source object URL')
+    hotel = ET.parse(ROOT / 'evidence/round9b-osm-hotel.xml').getroot().find("node[@id='6448941985']")
+    tags = {t.get('k'): t.get('v') for t in hotel.findall('tag')}
+    if (tags.get('name:en'), tags.get('tourism')) != ("Intercontinental Shanghai Jing' An", 'hotel'):
+        errors.append('hotel: official OSM name/type mismatch')
+    if (float(hotel.get('lon')), float(hotel.get('lat'))) != (places['jingan-hotel']['lon'], places['jingan-hotel']['lat']):
+        errors.append('hotel: official OSM coordinate mismatch')
+    if places['jingan-hotel']['source'] != 'https://www.openstreetmap.org/node/6448941985':
+        errors.append('hotel: source object mismatch')
     for day, accepted in EXPECTED.items():
         timeline = re.search(rf'<ol\b[^>]*class="itinerary-timeline"[^>]*data-day="{day}"[^>]*>(.*?)</ol>', page, re.S)
         expected_count = {1: 10, 2: 8, 3: 6}[day]
@@ -69,7 +77,7 @@ def main():
         stop_text = {n: re.sub(r'<[^>]+>', '', body) for n, body in stops}
         station_words = {1: {'1': '南京東路', '2': '豫園', '3': '綠波廊', '4': '南翔饅頭店', '5': '豫園老街', '6': '外灘', '7': '人民廣場', '8': '和平飯店', '9': '老正興'},
                          2: {'2': '七寶老街', '5': '田子坊', '6': '上海書城', '8': '南京東路、外灘'},
-                         3: {'1': '雙遼支路', '3': '嘉陵市場', '4': '四行倉庫'}}[day]
+                         3: {'1': '雙遼支路', '3': '嘉陵市場', '4': '四行倉庫', '5': '霸王茶姬（飯店後面）', '6': '回飯店拿行李'}}[day]
         for number, word in station_words.items():
             if word not in stop_text.get(number, ''):
                 errors.append(f'day{day}/{number}: timeline location mismatch for {word}')
@@ -107,6 +115,7 @@ def main():
         if conf['color'] != COLORS[day]:
             errors.append(f'day{day}: incorrect day color')
         max_error = 0
+        seen_numbers = set()
         for number, (key, lon, lat) in zip(NUMBERS[day], accepted):
             matches = [p for p in conf['points'] if p['id'] == key]
             dots = [n for n in svg.iter('circle') if n.get('data-place') == key]
@@ -130,12 +139,19 @@ def main():
             labels = [n for n in svg.iter('g') if n.get('data-label') == key]
             if len(labels) != 1 or NAMES[key] not in ''.join(labels[0].itertext()):
                 errors.append(f'day{day}/{key}: missing fallback label')
+            show_number = number not in seen_numbers
+            seen_numbers.add(number)
+            if p.get('showNumber') != show_number:
+                errors.append(f'day{day}/{key}: duplicate or missing number badge')
             label_number = str(number) if number is not None else '轉乘'
-            if len(labels) == 1 and not ''.join(labels[0].itertext()).strip().startswith(label_number + '　' + NAMES[key]):
+            prefix = label_number + '　' if show_number else ''
+            if len(labels) == 1 and not ''.join(labels[0].itertext()).strip().startswith(prefix + NAMES[key]):
                 errors.append(f'day{day}/{key}: static label number mismatch')
-            if f'<span>{label_number}　{NAMES[key]}' not in content:
+            if f'<span>{prefix}{NAMES[key]}' not in content:
                 errors.append(f'day{day}/{key}: numbered stop list mismatch')
             print(f'day{day}/{label_number} → {NAMES[key]} ({key}): lon={lon}, lat={lat}; pixel=({x:.3f},{y:.3f}); board=({bx:.6f},{by:.2f},{bz:.6f}); SVG/3D error={error:.4f}px; source={p["source"]}')
+        if day == 3 and '<span>5–6　上海靜安洲際酒店、霸王茶姬</span>' not in content:
+            errors.append('day3: missing combined hotel/tea stop list entry')
         label_boxes = []
         for label in (n for n in svg.iter('g') if n.get('data-label')):
             lx, ly = map(float, re.fullmatch(r'translate\(([-.\d]+) ([-.\d]+)\)', label.get('transform')).groups())
@@ -181,8 +197,8 @@ def main():
         if not math.isclose(w / h, panel['width'] / panel['height'], abs_tol=1e-12):
             errors.append(f'day{day}: stretched map ratio')
         print(f'day{day}: {len(accepted)} points; {w}x{h}; max error={max_error:.4f}px; warm palette={warm:.2%}; {image.stat().st_size} bytes; sha256={conf["sha256"]}')
-    if manifest['round8']['downloaded_tiles'] != 0 or len(cached_tiles) != manifest['round8']['unique_cached_tiles']:
-        errors.append('Round-eight cached tile or download count mismatch')
+    if manifest['round9']['downloaded_tiles'] != 0 or len(cached_tiles) != manifest['round9']['unique_cached_tiles']:
+        errors.append('Round-nine cached tile or download count mismatch')
     print(f'Cached tiles used: {len(cached_tiles)}; downloads: 0; maximum accepted equivalent error: 3px')
     for error in errors:
         print('FAIL:', error)

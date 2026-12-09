@@ -240,6 +240,19 @@
       "coordinate_evidence": "https://www.openstreetmap.org/node/1883880205",
       "scope_note": "OSM name=和平饭店、tourism=hotel 的範圍既有節點；代表經過飯店，非入口或入住。",
       "itineraryOnly": true
+    },
+    {
+      "id": "jingan-hotel",
+      "days": [
+        3
+      ],
+      "name": "上海靜安洲際酒店",
+      "lat": 31.2464778,
+      "lon": 121.4486843,
+      "source": "https://www.openstreetmap.org/node/6448941985",
+      "scope_note": "OSM name:en=Intercontinental Shanghai Jing' An、tourism=hotel；飯店代表點。作者確認霸王茶姬在飯店後面，合併第 5–6 站，不表示茶店精確位置。",
+      "itineraryOnly": true,
+      "coordinate_evidence": "https://api.openstreetmap.org/api/0.6/node/6448941985"
     }
   ]
 }

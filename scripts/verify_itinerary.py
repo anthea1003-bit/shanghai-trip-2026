@@ -42,7 +42,7 @@ class ProsePositions(HTMLParser):
             # These complete fields already undergo exact text comparisons.
             if attrs.get('id') in {'title', 'day1-title', 'day2-title', 'day3-title', 'closing-title'}:
                 return
-            if classes(attrs) & {'date-line', 'itinerary-stop', 'day-map', 'journey-map'}:
+            if classes(attrs) & {'date-line', 'lodging-note', 'itinerary-stop', 'day-map', 'journey-map'}:
                 return
         if any('closing' in classes(attrs) for _, attrs in self.stack) and any(tag == 'li' for tag, _ in self.stack):
             return
@@ -111,6 +111,13 @@ def main():
     narrative.append(date)
     if plain(date) != markdown_plain(re.search(r'^\*\*2026.+$', source, re.M)[0]):
         errors.append('日期行逐字不符')
+
+    lodging = one(r'<p class="lodging-note">(.*?)</p>', '住宿註記')
+    narrative.append(lodging)
+    if plain(lodging) != re.search(r'^住宿：.+$', source, re.M)[0]:
+        errors.append('住宿註記逐字不符')
+    if not re.search(r'<p class="date-line">.*?</p>\s*<p class="lodging-note">', content, re.S):
+        errors.append('住宿註記未緊接日期行')
 
     rows = [[cell.strip() for cell in line.strip('| ').split('|')] for line in source.splitlines()
             if line.startswith('|') and not re.match(r'\|\s*---', line)]

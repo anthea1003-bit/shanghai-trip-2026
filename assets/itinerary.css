@@ -1,5 +1,6 @@
 /* Itinerary-specific reading rhythm; poster, palette, map and photos stay shared. */
 .itinerary-page .hero-copy{display:block;max-width:950px}
+.itinerary-page .lodging-note{margin:8px 0 18px;color:#656854;font:400 14px/1.7 var(--sans)}
 .itinerary-page h1{max-width:22em}
 .itinerary-timeline{max-width:960px;margin:0 auto;padding:36px 36px 22px;list-style:none}
 .itinerary-stop{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:18px;padding:0 0 26px}
@@ -115,6 +116,8 @@
 /* Round 7: projected board dimensions set the live stage height in day-map.js. */
 .day-map-number{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;padding:0;border:2px solid #fff8e6;border-radius:50%;background:var(--accent);color:#fff8e6;font:700 17px/1 var(--sans);box-shadow:0 2px 3px #302b2150;pointer-events:auto;z-index:2}
 .day-map-number::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+.day-map-number.is-wide{border-radius:16px}
+.day-map-number.is-wide::after{border-radius:22px}
 .day-map-number:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .day-map-labels .day-map-pin-label{z-index:3;max-width:calc(100% - 8px);white-space:normal}
 .lightbox.is-map .day-map-canvas:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
