@@ -1,22 +1,25 @@
 /* Itinerary-specific reading rhythm; poster, palette, map and photos stay shared. */
 .itinerary-page .hero-copy{display:block;max-width:950px}
 .itinerary-page h1{max-width:22em}
-.itinerary-groups{max-width:960px;margin:0 auto;padding:38px 36px 22px}
-.itinerary-group{display:grid;grid-template-columns:90px 1fr;gap:24px;border-bottom:1px dashed var(--line);padding:24px 0}
-.itinerary-group:first-child{padding-top:0}
-.itinerary-group:last-child{border-bottom:0}
-.itinerary-group h3{margin:0;font:700 22px/1.8 var(--serif);color:var(--accent)}
-.itinerary-group h3 strong{display:inline-block;border-bottom:3px solid var(--accent)}
-.itinerary-group ul{margin:0;padding-left:1.25em;font-size:19px;line-height:1.95}
-.itinerary-group li+li{margin-top:15px}
-.itinerary-group li::marker{color:var(--accent)}
+.itinerary-timeline{max-width:960px;margin:0 auto;padding:36px 36px 22px;list-style:none}
+.itinerary-stop{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:18px;padding:0 0 26px}
+.itinerary-stop:not(:last-child)::before{content:"";position:absolute;left:20px;top:38px;bottom:0;border-left:1px dashed var(--line)}
+.stop-number{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--accent);border-radius:50%;background:var(--light);color:var(--accent);font:700 25px/1 Georgia,serif;z-index:1}
+.stop-content{min-width:0;padding-top:3px}
+.stop-copy{font-size:19px;line-height:1.85;overflow-wrap:anywhere}
+.stop-photos{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin-top:14px}
+.stop-photos .photo-print{flex:0 0 auto;width:auto;max-width:100%;padding:4px}
+.stop-photos .photo-print img{width:auto;height:112px;max-width:100%;object-fit:contain}
 .itinerary-page .ticket dl{grid-template-rows:auto minmax(88px,auto) auto auto}
 @media(max-width:600px){
- .itinerary-groups{padding:26px 22px 16px}
- .itinerary-group{display:block;padding:22px 0}
- .itinerary-group h3{font-size:21px;margin-bottom:14px}
- .itinerary-group ul{font-size:17px;line-height:1.95;padding-left:1.15em}
- .itinerary-group li+li{margin-top:15px}
+ .itinerary-timeline{padding:26px 14px 12px}
+ .itinerary-stop{grid-template-columns:34px minmax(0,1fr);gap:11px;padding-bottom:22px}
+ .itinerary-stop:not(:last-child)::before{left:16px;top:32px}
+ .stop-number{width:34px;height:34px;font-size:22px}
+ .stop-content{padding-top:1px}
+ .stop-copy{font-size:17px;line-height:1.85}
+ .stop-photos{gap:8px;margin-top:11px}
+ .stop-photos .photo-print img{height:88px}
 }
 /* Local street imagery with separate SVG routes. Only the enlargement scrolls. */
 .day-map{margin:28px 36px 0;padding:20px;background:#f7efdf;border:1px solid var(--line);color:var(--ink);min-width:0}

@@ -13,6 +13,14 @@ PRINT_ALTS = {
     'day2': '復古版畫風插畫：水鄉老街的水道與石拱橋，兩岸掛著紅燈籠，岸邊有垂柳和殘荷',
     'day3': '復古版畫風插畫：夕陽下的蘇州河，岸邊是紅磚老房子和金黃的銀杏，前景一隻手拿著蔥油餅',
 }
+STOP_PHOTOS = {
+    1: {5: ['d1-yuyuan-night.jpg'], 6: ['d1-bund-signal-tower.jpg', 'd1-lujiazui-night.jpg'],
+        9: ['d1-yanduxian.jpg', 'd1-huntun.jpg', 'd1-doumiao.jpg', 'd1-shanyu.jpg']},
+    2: {2: ['d2-qibao-water.jpg', 'd2-qibao-street.jpg', 'd2-tangyuan.jpg', 'd2-caotoubing.jpg', 'd2-haitanggao.jpg'],
+        3: ['d2-mutton.jpg'], 7: ['d2-weixiangzhai-noodle.jpg', 'd2-porkchop.jpg']},
+    3: {1: ['d3-congyoubing.jpg'], 3: ['d3-shengjian.jpg'],
+        4: ['d3-sihang.jpg', 'd3-suzhou-creek.jpg', 'd3-suzhou-creek-sunset.jpg']},
+}
 
 def inline(text):
     return re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', html.escape(text))
@@ -52,18 +60,24 @@ def main():
     days = []
     for i, section in enumerate(sections[1:4], 1):
         parts = section.strip().split('\n\n')
-        groups = []
-        for j in range(1, len(parts), 2):
-            points = ''.join('<li>'+inline(line.removeprefix('- '))+'</li>' for line in parts[j+1].splitlines())
-            groups.append(f'<section class="itinerary-group" aria-labelledby="day{i}-group{j}"><h3 id="day{i}-group{j}">{inline(parts[j])}</h3><ul>{points}</ul></section>')
+        stops = re.findall(r'^(\d+)\. (.+)$', section, flags=re.M)
+        if [int(number) for number, _ in stops] != list(range(1, (10, 8, 6)[i-1]+1)):
+            raise ValueError(f'Day {i} must have consecutive source stops')
+        items = []
+        for number, copy in stops:
+            photos = []
+            for filename in STOP_PHOTOS[i].get(int(number), []):
+                # Preserve the original lightbox button, alt and intrinsic size.
+                photo = extract(r'<button class="photo-print"[^>]*><img src="assets/photos/'+re.escape(filename)+r'"[^>]*></button>')
+                photos.append(photo)
+            strip = '<div class="stop-photos">'+''.join(photos)+'</div>' if photos else ''
+            items.append(f'<li class="itinerary-stop" data-stop="{number}"><span class="stop-number" aria-hidden="true">{number}</span><div class="stop-content"><p class="stop-copy">{inline(copy)}</p>{strip}</div></li>')
         figure = print_artwork(extract(r'<figure class="poster [^"]*" data-postcard="day'+str(i)+r'">.*?</figure>'), f'day{i}')
-        photos = extract(r'<section class="photo-section" aria-labelledby="photos-day'+str(i)+r'">.*?</section>')
         days.append(f'''<article class="postcard day-{i}" id="day{i}" aria-labelledby="day{i}-title">
 <div class="postcard-edge"></div>
 <div class="postcard-heading"><span class="day-index" aria-hidden="true">0{i}</span><div><p class="eyebrow">DAY 0{i} · SHANGHAI</p><h2 id="day{i}-title">{inline(parts[0])}</h2></div><span class="postmark" aria-hidden="true">上海<br><b>12.0{i+3}</b><br>2026</span></div>
 {figure}
-<div class="itinerary-groups">{chr(10).join(groups)}</div>
-{photos}
+<ol class="itinerary-timeline" data-day="{i}" role="list">{chr(10).join(items)}</ol>
 <div class="postcard-bottom" aria-hidden="true"><span>SHANGHAI / 2026</span><span>0{i} — 03</span></div>
 </article>''')
     closing = sections[4].strip().split('\n\n')

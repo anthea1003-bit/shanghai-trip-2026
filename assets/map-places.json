@@ -201,6 +201,45 @@
       "source": "https://www.openstreetmap.org/way/73897418",
       "scope_note": "四行倉庫建築代表點。",
       "coordinate_evidence": "https://mapcarta.com/es/W73897418"
+    },
+    {
+      "id": "bund",
+      "days": [
+        1,
+        2
+      ],
+      "name": "外灘",
+      "lat": 31.2403257,
+      "lon": 121.4860368,
+      "source": "https://www.openstreetmap.org/node/11290954427",
+      "scope_note": "OSM name=外滩、tourism=attraction 的既有節點，代表外灘景區；非照片拍攝位置。",
+      "itineraryOnly": true
+    },
+    {
+      "id": "peoples-square",
+      "days": [
+        1
+      ],
+      "name": "人民廣場",
+      "lat": 31.2329981,
+      "lon": 121.4719913,
+      "source": "https://www.openstreetmap.org/way/404709025",
+      "coordinate_evidence": "https://www.openstreetmap.org/node/5016693622",
+      "scope_note": "OSM name=人民广场、leisure=park、tourism=attraction 的範圍既有節點；代表廣場一帶，非入口。",
+      "itineraryOnly": true
+    },
+    {
+      "id": "peace-hotel",
+      "days": [
+        1
+      ],
+      "name": "和平飯店",
+      "lat": 31.2414194,
+      "lon": 121.4837495,
+      "source": "https://www.openstreetmap.org/way/177998987",
+      "coordinate_evidence": "https://www.openstreetmap.org/node/1883880205",
+      "scope_note": "OSM name=和平饭店、tourism=hotel 的範圍既有節點；代表經過飯店，非入口或入住。",
+      "itineraryOnly": true
     }
   ]
 }

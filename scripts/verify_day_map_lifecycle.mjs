@@ -4,10 +4,16 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
+import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import * as THREE from '../vendor/three/three.module.min.js';
 
-if (!vm.SourceTextModule) throw new Error('Run with node --experimental-vm-modules');
+// Keep the documented plain-node command runnable on Node versions that gate VM modules.
+if (!vm.SourceTextModule) {
+  const result = spawnSync(process.execPath, ['--experimental-vm-modules', fileURLToPath(import.meta.url)], {stdio:'inherit'});
+  if (result.error) throw result.error;
+  process.exit(result.status ?? 1);
+}
 const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(await fs.readFile(new URL('assets/maps/manifest.json',root),'utf8'));
 const {places} = JSON.parse(await fs.readFile(new URL('assets/map-places.json',root),'utf8'));
@@ -52,7 +58,7 @@ class Element extends Events {
   setPointerCapture(){}
 }
 function harness(options={}) {
-  const document=new Element('document');document.hidden=false;document.createElement=tag=>new Element(tag);document.body=new Element('body',{class:'itinerary-page'});document.append(document.body);
+  const document=new Element('document');document.hidden=false;document.createElement=tag=>new Element(tag);document.body=new Element('body',{class:options.memoir?'':'itinerary-page'});document.append(document.body);
   const append=(parent,tag,attrs)=>{const e=new Element(tag,attrs);parent.append(e);return e;};
   const stage=append(document.body,'div',{id:'map-stage'}),fallback=append(stage,'img',{id:'map-fallback'}),labels=append(stage,'div',{id:'map-labels'}),toggle=append(document.body,'button',{id:'rotation-toggle'});toggle.hidden=true;
   append(document.body,'div',{id:'map-place-list'});
@@ -84,7 +90,7 @@ function harness(options={}) {
   class AbortController {constructor(){this.signal=new Events();}abort(){this.signal.dispatchEvent({type:'abort'});}}
   const window={ResizeObserver};
   const context=vm.createContext({console,URL,Math,Map,Set,Object,Array,String,Number,Error,performance:{now:()=>100},document,window,innerHeight:800,devicePixelRatio:2,AbortController,IntersectionObserver,ResizeObserver,matchMedia:()=>reduced,
-    fetch:async url=>{if(options.slowFetch)return new Promise(()=>{});if(controls.manifestFail)throw Error('injected fetch failure');return {ok:true,json:async()=>String(url).includes('manifest')?manifest:{}};},
+    fetch:async url=>{if(options.slowFetch)return new Promise(()=>{});if(controls.manifestFail)throw Error('injected fetch failure');return {ok:true,json:async()=>String(url).includes('manifest')?manifest:String(url).includes('map-places')?{places}:{}};},
     requestAnimationFrame:fn=>{const id=++next;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),setTimeout:fn=>{const id=++next;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)});
   const exported={...THREE,WebGLRenderer,TextureLoader,Shape};
   // Track real Three resources without replacing their geometry/material behavior.
@@ -116,7 +122,7 @@ h.visible(h.viewport('1'));h.flushTextures();h.frame();
 check('successful first render enables controls and hides fallback',()=>{assert.equal(h.state('1').mode,'webgl');assert.equal(h.state('1').buttonsEnabled,true);assert.equal(h.viewport('1').querySelector('.day-map-fallback').hidden,true);});
 const idle=h.state('1').frames;for(let i=0;i<5;i++)h.frame();
 check('visible idle day map schedules no continuous redraws',()=>assert.equal(h.state('1').frames,idle));
-check('all numbered markers have visible focusable buttons',()=>{const badges=h.viewport('1').querySelectorAll('.day-map-number');assert.equal(badges.length,manifest.interactive['1'].points.length);for(const badge of badges){assert.equal(badge.tagName,'BUTTON');assert.equal(badge.hidden,false);assert.match(badge.textContent,/^\d+$/);}});
+check('all numbered markers have visible focusable buttons',()=>{const badges=h.viewport('1').querySelectorAll('.day-map-number');assert.equal(badges.length,manifest.interactive['1'].points.length);badges.forEach((badge,index)=>{assert.equal(badge.tagName,'BUTTON');assert.equal(badge.hidden,false);assert.equal(badge.textContent,String(manifest.interactive['1'].points[index].number ?? '↔'));});});
 h.viewport('1').querySelector('canvas').dispatchEvent({type:'webglcontextlost'});
 check('context lost releases quota, disables controls and shows fallback',()=>{assert.equal(h.state('1').contextLostCount,1);assert.equal(h.state('1').initialized,false);assert.equal(h.state('1').buttonsEnabled,false);assert.equal(h.window.__dayMaps.liveContexts,0);assert.equal(h.activeGPU,0);assert.equal(h.viewport('1').querySelector('.day-map-fallback').hidden,false);});
 h.flushTimers();h.flushTextures();h.frame();
@@ -179,6 +185,18 @@ slow.lightbox.close();slow.figures[0].querySelector('.day-map-open').click();
 check('static-map lightbox works while map fetch never resolves',()=>{assert.equal(slow.lightbox.open,true);assert.equal(slow.lightbox.classList.contains('is-map'),true);assert.equal(slow.lightbox.querySelector('.lightbox-image').querySelector('img').loading,'eager');});
 const html=await fs.readFile(new URL('itinerary/index.html',root),'utf8');
 check('real HTML action buttons start disabled before JavaScript',()=>{const tags=[...html.matchAll(/<button\b[^>]*data-map-action="(zoom-in|zoom-out|reset|rotate-left|rotate-right)"[^>]*>/g)];assert.ok(tags.length>=9);for(const [tag]of tags)assert.match(tag,/\bdisabled\b/);});
+const memoir=harness({memoir:true});await memoir.load('assets/main.js');
+// Resolve the actual async loader/import chain without timers or a browser.
+for(let turn=0;turn<100&&!memoir.window.__mapDebug;turn++)await new Promise(resolve=>setImmediate(resolve));
+const expectedHome=JSON.parse(await fs.readFile(new URL('evidence/round8-home-places.json',root),'utf8'));
+check('memoir loader preserves all three pre-change place lists',()=>{
+  const actual=memoir.document.querySelector('#map-place-list').children.map(p=>p.textContent);
+  assert.deepEqual(actual,Object.values(expectedHome.lists));
+});
+check('memoir renderer receives only original locations and creates identical location labels',()=>{
+  assert.equal(memoir.window.__mapDebug.points,expectedHome.places.length);
+  assert.deepEqual(memoir.labels.children.filter(p=>p.className==='map-pin-label').map(p=>p.textContent),['浦東機場','龍陽路','南京東路','豫園','七寶老街','田子坊','雙遼支路','嘉陵路','四行倉庫']);
+});
 console.log(`PASS ${checks} behavioral checks; actual modules + vendored Three; mocked DOM, GPU, observers, RAF, texture/network boundaries.`);
 console.log('MOCK DETAIL: overview non-bubbling context-lost event is dispatched separately to stage capture and canvas target handlers; native capture propagation is not simulated.');
 console.log('NOT COVERED: real Safari/iPad context recycling, actual pixels/WebGL driver, native layout/touch/focus. Browser acceptance remains separate.');

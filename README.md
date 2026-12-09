@@ -83,7 +83,7 @@ python3 scripts/verify_site.py
 
 ## 行程版：改字與獨立插畫
 
-行程版的文字來源只有 `source/itinerary-2026-12-04-to-06.md`。之後要補查證過的地址、調整提醒或修改標題，請改這份 Markdown（網頁標題與描述在檔頭的 title / description）。保留三天、推薦整理、粗體小標與清單的結構，然後在工作區執行：
+行程版的文字來源只有 `source/itinerary-2026-12-04-to-06.md`。之後要補查證過的地址、調整提醒或修改標題，請改這份 Markdown（網頁標題與描述在檔頭的 title / description）。保留三天編號時間軸（10／8／6 站）、推薦三點與原文粗體的結構，然後在工作區執行：
 
 ```sh
 python3 scripts/create_itinerary.py
@@ -98,7 +98,7 @@ python3 scripts/verify_site.py
 
 行程版換成另一張插畫時，也在 `scripts/create_itinerary.py` 的 `PRINT_ALTS` 更新對應描述及原始尺寸，再重跑產生器，讓無 JavaScript 的 HTML 與設定檔一致；更新驗證清單前保留原圖與新素材基準。只改其中一頁的設定不會換掉另一頁的圖。所有 URL 依網站目錄解析，放在專案子路徑也有效。
 
-行程產生器從心得版取用封面框、開場地圖區塊與相片牆（含照片 alt），四個插畫圖位改讀行程版設定，並只從行程 Markdown 取正文。若調整心得版的照片順序或增刪照片，完成前文的素材驗證清單同步後，再重跑行程產生器即可同步兩頁。不要重跑第一輪 `create_page.py`。
+行程產生器從心得版取用封面框、開場地圖區塊及原照片按鈕（含 alt、原始尺寸），依 `STATION_PHOTOS` 對照表把 20 張照片各放在指定站點下；行程版沒有每日相片牆。四個插畫圖位改讀行程版設定，正文只取行程 Markdown。照片同高並保留原比例，手機 88px、較寬畫面 112px，可換行、點擊沿用燈箱。若增刪或調整站點照片，需同步產生器與 `verify_site.py` 的獨立驗收對照表。不要重跑第一輪 `create_page.py`。
 
 `python3 scripts/verify_itinerary.py --round3-scope` 是本輪額外的歷史範圍檢查：使用開工快照確認心得版只有新增導覽，以及來源與地圖等唯讀檔未變。日後改字請用上方不帶參數的日常檢查，不需更動或刪除第三輪證據。
 
@@ -125,7 +125,7 @@ python3 scripts/verify_day_maps.py
 
 在瀏覽器開發工具讀 `window.__dayMaps`：`maps` 包含 `overview` 與三天，每張提供 `initialized`、`initializing`（每日）、`visible`、`running`、`frames`、`contextCount`；最外層提供 `liveContexts` 與 `peakContexts`。每日狀態另含 `zoom`、`yaw`、`pitch` 與 `mode`；無互動時 `running` 應為 false 且 frames 不再增加。開場示意圖自身資訊仍在 `window.__mapDebug`。
 
-12/6 依「雙遼支路 → 嘉陵路 → 四行倉庫」編號，蘇州河標於四行倉庫；12/5 七寶保留「地鐵 9 號線・七寶站」，起點不明所以不畫地鐵線。12/4 龍陽路至南京東路為地鐵 2 號線實線，其餘弧線只表示前後順序。12/4、12/6 保留往浦東機場圖邊箭頭。不新增店家或地鐵站座標。
+每日地圖編號對應時間軸的站號，沒有可靠座標的站點跳號；同一站有多個可靠地點時沿用同號。12/4 豫園區合併為 2–5，龍陽路為不編號轉乘點（↔），龍陽路到 1 南京東路維持地鐵 2 號線實線，另有 6 外灘、7 人民廣場、8 和平飯店、9 老正興。12/5 為 2 七寶、5 田子坊／建國中路／瑞金路、6 上海書城、8 南京東路／外灘；七寶保留「地鐵 9 號線・七寶站」。12/6 為 1 雙遼支路、3 嘉陵路、4 四行倉庫（蘇州河）。其他連線只表示前後順序，機場箭頭保留。
 
 ## 第七輪：每日地圖預設視角與恢復
 
@@ -139,9 +139,18 @@ python3 scripts/verify_day_maps.py
 
 ```sh
 node scripts/verify_day_map_view.mjs
-node --experimental-vm-modules scripts/verify_day_map_lifecycle.mjs
+node scripts/verify_day_map_lifecycle.mjs
 ```
 
 第一支使用實際 THREE 相機及獨立正交投影方程，檢查三日 375／768／1024 舞台寬與額外 279／301 窄舞台的四角、每個編號與不重疊小牌；第二支以模擬 DOM／GPU 邊界執行真實模組，檢查恢復、配額、初始化失敗、按鈕、閒置繪圖與慢網路燈箱。它們不代表實際 Safari、觸控或畫面驗收。第七輪 Playwright 導航無回應，這些實機項目仍待 Tech Lead 驗收；本輪不含發布。
 
 地圖 HTML 產生器 `build_round6_maps.py` 已同步停用屬性與旋轉按鈕；本輪只讀呼叫 figure 核對輸出，未重建或修改任何圖檔。
+
+
+## 第八輪：時間軸與心得版隔離
+
+新增外灘、人民廣場、和平飯店的 OSM 官方查證資料，來源與範圍代表點的限制記在 `assets/map-research.md`，原始回應保留於 `evidence/round8-osm-*`。三個新點皆有 `itineraryOnly: true`，`main.js` 在把資料送進心得版地圖或地名清單前先排除；原有地點、心得 HTML、CSS、靜態備援及 `map.js` 保持不變。行程版每日站號由 `build_round6_maps.py` 的站點表指定，不能用圖釘陣列位置重新編號。
+
+範圍牌 2–5 寬 44px、單號／轉乘牌寬 32px，碰撞檢查使用相同寬度；預設板面投影仍為 92%。新增點都在既有底圖範圍，使用原 38 張快取，新增下載 0 張。逐字、站點照片、地圖來源與編號、五種舞台寬度及離線生命週期檢查請跑上方六支驗證腳本；生命週期腳本會在需要時以 Node 內建旗標重啟自身，不下載套件。
+
+第八輪的 Playwright 連接器導航多分鐘無回應，**未做畫面驗收**。375px／平板版面、真實 WebGL 數字、燈箱觸控及心得版畫面回歸仍未測；離線檢查不等於真實瀏覽器通過。修改僅在本機，未發布。

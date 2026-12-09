@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as THREE from '../vendor/three/three.module.min.js';
-import {DEFAULT_VIEW as view, defaultLayout, applyDayCamera, boardPoint, placeNumberLabels} from '../assets/day-map.js';
+import {DEFAULT_VIEW as view, defaultLayout, applyDayCamera, boardPoint, placeNumberLabels, numberBadgeWidth} from '../assets/day-map.js';
 const manifest=JSON.parse(readFileSync(new URL('../assets/maps/manifest.json',import.meta.url)));
 const result=[];
 for(const [id,config] of Object.entries(manifest.interactive)) {
@@ -33,11 +33,12 @@ for(const [id,config] of Object.entries(manifest.interactive)) {
     });
     const badges=placeNumberLabels(pins,width,height);
     badges.forEach((box,i)=>{
+      assert.equal(box.w,numberBadgeWidth(pins[i].number));
       assert(box.x>=0&&box.y>=0&&box.x+box.w<=width&&box.y+box.h<=height);
       for(const other of badges.slice(i+1))assert(!(box.x<other.x+other.w&&box.x+box.w>other.x&&box.y<other.y+other.h&&box.y+box.h>other.y),'number collision');
     });
     console.log(`day${id} stage=${width}x${height}: board=${ratio.toFixed(6)}; all corners / numbered pins in stage; badges=${badges.length}, no overlaps`);
-    pins.forEach((p,i)=>console.log(`  ${p.number} ${p.name}: pin=(${p.x.toFixed(3)},${p.y.toFixed(3)}), badge=(${(badges[i].x+view.badgePixels/2).toFixed(3)},${(badges[i].y+view.badgePixels/2).toFixed(3)})`));
+    pins.forEach((p,i)=>console.log(`  ${p.number} ${p.name}: pin=(${p.x.toFixed(3)},${p.y.toFixed(3)}), badge=(${(badges[i].x+badges[i].w/2).toFixed(3)},${(badges[i].y+view.badgePixels/2).toFixed(3)})`));
     result.push({day:id,width,height,ratio,corners,pins,badges});
   }
 }
@@ -47,4 +48,4 @@ for(const action of ['zoom-in','zoom-out','reset','rotate-left','rotate-right'])
   assert.equal(buttons.length,3);
   buttons.forEach(([tag])=>assert(/\bdisabled\b/.test(tag)));
 }
-console.log('verify_day_map_view: PASS (15 layouts, 60 numbered pin projections; production camera + independent equations; HTML controls disabled)');
+console.log(`verify_day_map_view: PASS (${result.length} layouts, ${result.reduce((sum,row)=>sum+row.pins.length,0)} pin projections; range badges / transit / production camera + independent equations; HTML controls disabled)`);

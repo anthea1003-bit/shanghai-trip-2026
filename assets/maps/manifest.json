@@ -508,6 +508,9 @@
           "longyang",
           "nanjing",
           "yuyuan",
+          "bund",
+          "peoples-square",
+          "peace-hotel",
           "laozhengxing"
         ],
         "zoom": 13,
@@ -638,7 +641,8 @@
           "subtitle": "",
           "lon": 121.55335,
           "lat": 31.2042,
-          "number": 1,
+          "number": null,
+          "source": "https://www.openstreetmap.org/node/3800385644",
           "pixel": [
             1102.115034074212,
             664.7801788023983
@@ -655,7 +659,8 @@
           "subtitle": "",
           "lon": 121.48015,
           "lat": 31.24025,
-          "number": 2,
+          "number": "1",
+          "source": "https://www.openstreetmap.org/node/5314250339",
           "pixel": [
             533.5538251850132,
             337.34721786032117
@@ -669,10 +674,11 @@
         {
           "id": "yuyuan",
           "name": "豫園",
-          "subtitle": "南翔饅頭店、綠波廊",
+          "subtitle": "綠波廊、南翔饅頭店、豫園老街",
           "lon": 121.48775,
           "lat": 31.22892,
-          "number": 3,
+          "number": "2–5",
+          "source": "https://www.openstreetmap.org/way/40036584",
           "pixel": [
             592.5847703702748,
             440.2681776288276
@@ -684,12 +690,67 @@
           ]
         },
         {
+          "id": "bund",
+          "name": "外灘",
+          "subtitle": "",
+          "lon": 121.4860368,
+          "lat": 31.2403257,
+          "number": "6",
+          "source": "https://www.openstreetmap.org/node/11290954427",
+          "pixel": [
+            579.2779525686055,
+            336.6595226276355
+          ],
+          "board": [
+            -2.207220474313945,
+            0.22,
+            -1.6334047737236452
+          ]
+        },
+        {
+          "id": "peoples-square",
+          "name": "人民廣場",
+          "subtitle": "",
+          "lon": 121.4719913,
+          "lat": 31.2329981,
+          "number": "7",
+          "source": "https://www.openstreetmap.org/way/404709025",
+          "pixel": [
+            470.1833288061122,
+            403.2244125790894
+          ],
+          "board": [
+            -3.2981667119388787,
+            0.22,
+            -0.9677558742091058
+          ]
+        },
+        {
+          "id": "peace-hotel",
+          "name": "和平飯店",
+          "subtitle": "",
+          "lon": 121.4837495,
+          "lat": 31.2414194,
+          "number": "8",
+          "source": "https://www.openstreetmap.org/way/177998987",
+          "pixel": [
+            561.5119682370374,
+            326.72376395172125
+          ],
+          "board": [
+            -2.3848803176296256,
+            0.22,
+            -1.7327623604827873
+          ]
+        },
+        {
           "id": "laozhengxing",
           "name": "老正興（福州路）",
           "subtitle": "",
           "lon": 121.4756444,
           "lat": 31.2351312,
-          "number": 4,
+          "number": "9",
+          "source": "https://www.openstreetmap.org/node/6768433009",
           "pixel": [
             498.55779536565143,
             383.8475820807119
@@ -715,10 +776,28 @@
           "from": "nanjing"
         },
         {
-          "to": "laozhengxing",
+          "to": "bund",
           "type": "sequence",
           "label": "",
           "from": "yuyuan"
+        },
+        {
+          "to": "peoples-square",
+          "type": "sequence",
+          "label": "",
+          "from": "bund"
+        },
+        {
+          "to": "peace-hotel",
+          "type": "sequence",
+          "label": "",
+          "from": "peoples-square"
+        },
+        {
+          "to": "laozhengxing",
+          "type": "sequence",
+          "label": "",
+          "from": "peace-hotel"
         }
       ],
       "airport": {
@@ -762,7 +841,9 @@
           "tianzifang",
           "jianguo",
           "ruijin-road",
-          "bookcity"
+          "bookcity",
+          "nanjing",
+          "bund"
         ],
         "zoom": 12,
         "width": 560,
@@ -862,7 +943,8 @@
           "subtitle": "地鐵 9 號線・七寶站",
           "lon": 121.35014,
           "lat": 31.15387,
-          "number": 1,
+          "number": "2",
+          "source": "https://www.openstreetmap.org/way/1212781236",
           "pixel": [
             153.4417806223035,
             722.6236615343951
@@ -879,7 +961,8 @@
           "subtitle": "",
           "lon": 121.4641,
           "lat": 31.21023,
-          "number": 2,
+          "number": "5",
+          "source": "https://www.openstreetmap.org/way/293829293",
           "pixel": [
             684.5338737778366,
             415.6119527123869
@@ -896,7 +979,8 @@
           "subtitle": "",
           "lon": 121.4641173,
           "lat": 31.211272,
-          "number": 3,
+          "number": "5",
+          "source": "https://www.openstreetmap.org/way/44121335",
           "pixel": [
             684.6144976213575,
             409.9341097414494
@@ -913,7 +997,8 @@
           "subtitle": "",
           "lon": 121.4614703,
           "lat": 31.2129153,
-          "number": 4,
+          "number": "5",
+          "source": "https://www.openstreetmap.org/way/12088974",
           "pixel": [
             672.2785835234449,
             400.979664605856
@@ -930,7 +1015,8 @@
           "subtitle": "",
           "lon": 121.476964,
           "lat": 31.2352897,
-          "number": 5,
+          "number": "6",
+          "source": "https://www.openstreetmap.org/node/477661623",
           "pixel": [
             744.4844589510933,
             279.04466151297095
@@ -939,6 +1025,42 @@
             5.29436533841238,
             0.22,
             -3.9456310444112326
+          ]
+        },
+        {
+          "id": "nanjing",
+          "name": "南京東路",
+          "subtitle": "",
+          "lon": 121.48015,
+          "lat": 31.24025,
+          "number": "8",
+          "source": "https://www.openstreetmap.org/node/5314250339",
+          "pixel": [
+            759.3322951110081,
+            252.00833071619275
+          ],
+          "board": [
+            5.5595052698394305,
+            0.22,
+            -4.428422665782273
+          ]
+        },
+        {
+          "id": "bund",
+          "name": "外灘",
+          "subtitle": "",
+          "lon": 121.4860368,
+          "lat": 31.2403257,
+          "number": "8",
+          "source": "https://www.openstreetmap.org/node/11290954427",
+          "pixel": [
+            786.7667715411634,
+            251.59571357658135
+          ],
+          "board": [
+            6.049406634663631,
+            0.22,
+            -4.435790828989619
           ]
         }
       ],
@@ -966,6 +1088,18 @@
           "type": "sequence",
           "label": "",
           "from": "ruijin-road"
+        },
+        {
+          "to": "nanjing",
+          "type": "sequence",
+          "label": "",
+          "from": "bookcity"
+        },
+        {
+          "to": "bund",
+          "type": "sequence",
+          "label": "",
+          "from": "nanjing"
         }
       ],
       "airport": null,
@@ -1132,7 +1266,8 @@
           "subtitle": "",
           "lon": 121.5122493,
           "lat": 31.2720434,
-          "number": 1,
+          "number": "1",
+          "source": "https://www.openstreetmap.org/way/39676284",
           "pixel": [
             993.7258755413816,
             152.28329150918873
@@ -1149,7 +1284,8 @@
           "subtitle": "",
           "lon": 121.4292655,
           "lat": 31.1439386,
-          "number": 2,
+          "number": "3",
+          "source": "https://www.openstreetmap.org/way/232150681",
           "pixel": [
             606.993337457627,
             850.3043796205893
@@ -1166,7 +1302,8 @@
           "subtitle": "蘇州河",
           "lon": 121.46663,
           "lat": 31.24222,
-          "number": 3,
+          "number": "4",
+          "source": "https://www.openstreetmap.org/way/73897418",
           "pixel": [
             781.124528355524,
             314.87036617230626
@@ -1222,5 +1359,34 @@
     "downloaded_tiles": 0,
     "unique_cached_tiles": 38,
     "board_coordinates": "[x,y,z]; north is -z; board width 16"
+  },
+  "round8": {
+    "downloaded_tiles": 0,
+    "unique_cached_tiles": 38,
+    "timeline_numbers": {
+      "1": [
+        null,
+        "1",
+        "2–5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "2": [
+        "2",
+        "5",
+        "5",
+        "5",
+        "6",
+        "8",
+        "8"
+      ],
+      "3": [
+        "1",
+        "3",
+        "4"
+      ]
+    }
   }
 }

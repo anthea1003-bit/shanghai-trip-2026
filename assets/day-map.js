@@ -25,9 +25,13 @@ export function applyDayCamera(camera, config, state, width, height, target) {
     target.y+Math.sin(state.pitch)*DEFAULT_VIEW.radius,target.z+Math.cos(state.yaw)*horizontal);
   camera.lookAt(target);camera.updateMatrixWorld();
 }
+export function numberBadgeWidth(number) {
+  return String(number ?? '').length > 1 ? 44 : DEFAULT_VIEW.badgePixels;
+}
 export function placeNumberLabels(points,width,height,size=DEFAULT_VIEW.badgePixels) {
   const boxes=[],gap=6,step=size+gap;
-  return points.map(({x,y})=>{
+  return points.map(({x,y,number})=>{
+    const badgeWidth=numberBadgeWidth(number);
     const candidates=[{x,y}];
     for(let ring=1;ring<=points.length;ring++) {
       for(let dy=-ring;dy<=ring;dy++) for(let dx=-ring;dx<=ring;dx++) {
@@ -36,12 +40,12 @@ export function placeNumberLabels(points,width,height,size=DEFAULT_VIEW.badgePix
     }
     let chosen;
     for(const candidate of candidates) {
-      const box={x:Math.max(4,Math.min(width-size-4,candidate.x-size/2)),
-        y:Math.max(4,Math.min(height-size-4,candidate.y-size/2)),w:size,h:size};
-      if(!boxes.some(b=>box.x<b.x+b.w+gap&&box.x+size+gap>b.x&&box.y<b.y+b.h+gap&&box.y+size+gap>b.y)) {chosen=box;break;}
+      const box={x:Math.max(4,Math.min(width-badgeWidth-4,candidate.x-badgeWidth/2)),
+        y:Math.max(4,Math.min(height-size-4,candidate.y-size/2)),w:badgeWidth,h:size};
+      if(!boxes.some(b=>box.x<b.x+b.w+gap&&box.x+badgeWidth+gap>b.x&&box.y<b.y+b.h+gap&&box.y+size+gap>b.y)) {chosen=box;break;}
     }
-    // Stage dimensions and at most five pins guarantee room for all numbered badges.
-    chosen ||= {x:4,y:4,w:size,h:size};
+    // The bounded daily point set leaves room for every badge, including ranges.
+    chosen ||= {x:4,y:4,w:badgeWidth,h:size};
     boxes.push(chosen);return chosen;
   });
 }
@@ -183,7 +187,7 @@ export async function initializeDayMaps(places) {
       view();group.updateMatrixWorld();labels.hidden=false;
       const occupied=[],w=stage.clientWidth,h=stage.clientHeight;
       const numbered=entries.filter(e=>e.number);
-      const projected=numbered.map(e=>projectLabel(e.point,group,camera,w,h));
+      const projected=numbered.map(e=>({...projectLabel(e.point,group,camera,w,h),number:e.timelineNumber}));
       const boxes=placeNumberLabels(projected,w,h);
       numbered.forEach((entry,index)=>{
         const p=projected[index],box=boxes[index],x=box.x+box.w/2,y=box.y+box.h/2;
@@ -244,13 +248,15 @@ export async function initializeDayMaps(places) {
         head.position.copy(position);head.position.y+=DEFAULT_VIEW.stemHeight;group.add(head);
         // Screen-sized pin heads keep their numbers readable even at phone width.
         const element=document.createElement('button');element.type='button';element.className='day-map-number';
-        element.textContent=String(point.number);element.setAttribute('aria-label',`${point.number} ${point.name} ${point.subtitle||''}`.trim());
+        const numberText=point.number ?? '轉乘';
+        element.textContent=point.number ?? '↔';element.style.width=`${numberBadgeWidth(point.number)}px`;
+        element.setAttribute('aria-label',`${numberText} ${point.name} ${point.subtitle||''}`.trim());
         element.setAttribute('aria-expanded','false');
-        const name=document.createElement('span');name.className='day-map-pin-label';name.textContent=`${point.number}　${point.name}`;
+        const name=document.createElement('span');name.className='day-map-pin-label';name.textContent=`${numberText}　${point.name}`;
         if(point.subtitle){const sub=document.createElement('small');sub.textContent=point.subtitle;name.append(sub);}
         const leader=document.createElement('span');leader.className='day-map-label-leader';
         labels.append(leader,element,name);
-        const entry={element,name,leader,number:true,selected:false,point:position.clone().add(new THREE.Vector3(0,DEFAULT_VIEW.badgeHeight,0))};
+        const entry={element,name,leader,number:true,timelineNumber:point.number,selected:false,point:position.clone().add(new THREE.Vector3(0,DEFAULT_VIEW.badgeHeight,0))};
         entries.push(entry);
         element.addEventListener('click',()=>{entry.selected=!entry.selected;element.setAttribute('aria-expanded',String(entry.selected));schedule();},{signal:events.signal});
 

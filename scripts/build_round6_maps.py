@@ -11,10 +11,14 @@ import html
 import json
 import re
 from PIL import Image, ImageOps
-from build_day_maps import ROOT, CACHE, OUT, ORDER, plan, project, label_text
+from build_day_maps import ROOT, CACHE, OUT, project, label_text
 
 COLORS = {1: '#ac3d2b', 2: '#234740', 3: '#366a7b'}
-SUBTITLES = {'yuyuan': '南翔饅頭店、綠波廊', 'qibao': '地鐵 9 號線・七寶站', 'sihang': '蘇州河'}
+ORDER = {1: ['longyang', 'nanjing', 'yuyuan', 'bund', 'peoples-square', 'peace-hotel', 'laozhengxing'],
+         2: ['qibao', 'tianzifang', 'jianguo', 'ruijin-road', 'bookcity', 'nanjing', 'bund'],
+         3: ['shuangliao', 'jialing-road', 'sihang']}
+NUMBERS = {1: [None, '1', '2–5', '6', '7', '8', '9'], 2: ['2', '5', '5', '5', '6', '8', '8'], 3: ['1', '3', '4']}
+SUBTITLES = {'yuyuan': '綠波廊、南翔饅頭店、豫園老街', 'qibao': '地鐵 9 號線・七寶站', 'sihang': '蘇州河'}
 
 
 def make_background(panel, target):
@@ -40,11 +44,11 @@ def board_pixel(pixel, width, height):
 def configuration(day, p, places):
     width, height = round(p['width'] * p['scale']), round(p['height'] * p['scale'])
     points = []
-    for number, key in enumerate(ORDER[day], 1):
+    for number, key in zip(NUMBERS[day], ORDER[day]):
         place = places[key]
         pixel = list(project(place, p))
         points.append(dict(id=key, name=label_text(key, places), subtitle=SUBTITLES.get(key, ''),
-                           lon=place['lon'], lat=place['lat'], number=number, pixel=pixel,
+                           lon=place['lon'], lat=place['lat'], number=number, source=place['source'], pixel=pixel,
                            board=board_pixel(pixel, width, height)))
     routes = [dict(from_=a, to=b, type='metro' if day == 1 and a == 'longyang' else 'sequence',
                    label='地鐵 2 號線' if day == 1 and a == 'longyang' else '')
@@ -71,25 +75,37 @@ def overlay(day, config):
         svg.append(f'<path class="map-route {route["type"]}" data-panel="main" data-from="{route["from"]}" data-to="{route["to"]}" d="M {x1:.3f} {y1:.3f} L {x2:.3f} {y2:.3f}" marker-end="url(#day{day}-arrow)"/>')
     # Fixed label offsets alter labels only; every actual dot remains georeferenced.
     offsets = {
-        'longyang': (-300, 60), 'nanjing': (30, -100), 'yuyuan': (90, 66),
+        'longyang': (-300, 60), 'nanjing': (-170, -215), 'yuyuan': (60, 170),
+        'bund': (150, -100), 'peoples-square': (-390, 70), 'peace-hotel': (120, -210),
         'laozhengxing': (-330, 50), 'qibao': (-100, 70),
         'tianzifang': (-260, 220), 'jianguo': (-230, 135), 'ruijin-road': (-300, 50),
-        'bookcity': (-300, -100), 'shuangliao': (-220, -85), 'sihang': (-80, 90),
+        'bookcity': (-450, -30), 'shuangliao': (-220, -85), 'sihang': (-80, 90),
         'jialing-road': (-180, 50),
     }
+    occupied = []
     for point in config['points']:
         key = point['id']; x, y = point['pixel']; dx, dy = offsets[key]
         subtitle = point['subtitle']
-        label_width = max(len(point['name']) * 34 + 60, len(subtitle) * 27 + 30)
+        number_text = str(point['number']) if point['number'] is not None else '轉乘'
+        label_width = max((len(point['name']) + len(number_text)) * 34 + 40, len(subtitle) * 27 + 30)
         label_height = 96 if subtitle else 58
         lx = min(max(x + dx, 18), w - label_width - 18)
         ly = min(max(y + dy, 30), h - label_height - 28)
+        candidates = [(lx, ly)] + [(xx, yy) for yy in range(30, h - label_height - 28, 30) for xx in range(18, w - label_width - 18, 30)]
+        candidates.sort(key=lambda xy: (xy[0] - lx) ** 2 + (xy[1] - ly) ** 2)
+        for cx, cy in candidates:
+            if not any(cx < ax + aw + 12 and cx + label_width + 12 > ax and cy < ay + ah + 12 and cy + label_height + 12 > ay for ax, ay, aw, ah in occupied):
+                lx, ly = cx, cy
+                break
+        else:
+            raise ValueError(f'No non-overlapping fallback label position: {day}/{key}')
+        occupied.append((lx, ly, label_width, label_height))
         svg.extend([
             f'<path class="map-leader" d="M {x:.3f} {y:.3f} L {lx+25:.3f} {ly+26:.3f}"/>',
             f'<circle class="map-location" data-panel="main" data-place="{key}" cx="{x:.3f}" cy="{y:.3f}" r="9"/>',
             f'<g class="map-label" data-label="{key}" transform="translate({lx:.3f} {ly:.3f})">',
             f'<rect width="{label_width}" height="{label_height}" rx="9"/>',
-            f'<text x="16" y="40">{point["number"]}　{html.escape(point["name"])}</text>',
+            f'<text x="16" y="40">{number_text}　{html.escape(point["name"])}</text>',
         ])
         if subtitle:
             svg.append(f'<text class="map-sublabel" x="16" y="79">{html.escape(subtitle)}</text>')
@@ -104,8 +120,9 @@ def overlay(day, config):
 
 def figure(day, config):
     names = [p['name'] + ('、蘇州河' if p['id'] == 'sihang' else '') for p in config['points']]
-    description = f'12/{day+3} 路線地圖：' + ' → '.join(f'{i} {name}' for i, name in enumerate(names, 1))
-    chips = ''.join(f'<span>{i}　{html.escape(name)}</span>' for i, name in enumerate(names, 1))
+    labels = [(str(p['number']) if p['number'] is not None else '轉乘') + '　' + name for p, name in zip(config['points'], names)]
+    description = f'12/{day+3} 路線地圖：' + ' → '.join(labels)
+    chips = ''.join(f'<span>{html.escape(label)}</span>' for label in labels)
     w, h = config['width'], config['height']
     return f'''<!-- day-map-{day}:start -->
 <figure class="day-map" data-day-map="{day}" aria-labelledby="day{day}-map-title">
@@ -139,9 +156,9 @@ def main():
     places = {p['id']: p for p in json.loads((ROOT / 'assets/map-places.json').read_text())['places']}
     manifest_path = OUT / 'manifest.json'
     manifest = json.loads(manifest_path.read_text())
-    # Reuse exactly the previous main extents; the day-two inset is intentionally
-    # absent from the interactive map and its matching fallback.
-    panels = {day: items[0] for day, items in plan(places).items()}
+    # All newly verified points fit the existing extents; retain their exact origin
+    # and cached tiles. Only the ordered stop membership changes.
+    panels = {day: dict(manifest['interactive'][str(day)]['panel'], ids=ORDER[day]) for day in ORDER}
     interactive = {}
     all_tiles = set()
     for day, p in panels.items():
@@ -156,6 +173,7 @@ def main():
         all_tiles.update(tuple(tile) for tile in p['tiles'])
         print(f'day{day}-sepia.jpg: {config["width"]}x{config["height"]}; {config["bytes"]} bytes; {len(config["points"])} markers')
     manifest['interactive'] = interactive
+    manifest['round8'] = {'downloaded_tiles': 0, 'unique_cached_tiles': len(all_tiles), 'timeline_numbers': NUMBERS}
     manifest['round6'] = {'downloaded_tiles': 0, 'unique_cached_tiles': len(all_tiles), 'board_coordinates': '[x,y,z]; north is -z; board width 16'}
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
     if args.write_html:
@@ -168,7 +186,7 @@ def main():
                 raise ValueError(f'Expected one marked day {day} map')
         path.write_text(page)
         print('3 itinerary figures updated')
-    print(f'Round 6: {len(all_tiles)} cached tiles; 0 downloads; no source/image originals modified')
+    print(f'Round 8: {len(all_tiles)} cached tiles; 0 downloads; no source/image originals modified')
 
 
 if __name__ == '__main__':

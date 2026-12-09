@@ -9,6 +9,7 @@ import struct
 import xml.etree.ElementTree as ET
 import re
 import sys
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SLOTS = ('cover', 'day1', 'day2', 'day3')
@@ -57,6 +58,42 @@ EXPECTED_IMAGES = {f'assets/postcards/{name}.png': alt for name, alt in ARTWORK_
 EXPECTED_IMAGES.update({f'assets/photos/{name}.jpg': alt for name, alt in PHOTO_ALTS.items()})
 ITINERARY_IMAGES = {f'assets/postcards-print/{name}.jpg': alt for name, alt in PRINT_ALTS.items()}
 ITINERARY_IMAGES.update({f'assets/photos/{name}.jpg': alt for name, alt in PHOTO_ALTS.items()})
+
+
+# Station assignment is an independent acceptance contract, not generator data.
+STATION_PHOTOS = {
+    (1, 5): ['d1-yuyuan-night'],
+    (1, 6): ['d1-bund-signal-tower', 'd1-lujiazui-night'],
+    (1, 9): ['d1-yanduxian', 'd1-huntun', 'd1-doumiao', 'd1-shanyu'],
+    (2, 2): ['d2-qibao-water', 'd2-qibao-street', 'd2-tangyuan', 'd2-caotoubing', 'd2-haitanggao'],
+    (2, 3): ['d2-mutton'],
+    (2, 7): ['d2-weixiangzhai-noodle', 'd2-porkchop'],
+    (3, 1): ['d3-congyoubing'],
+    (3, 3): ['d3-shengjian'],
+    (3, 4): ['d3-sihang', 'd3-suzhou-creek', 'd3-suzhou-creek-sunset'],
+}
+
+
+def audit_station_photos(content, errors):
+    seen = []
+    for day, expected_count in ((1, 10), (2, 8), (3, 6)):
+        timelines = re.findall(rf'<ol class="itinerary-timeline" data-day="{day}"[^>]*>(.*?)</ol>', content, re.S)
+        if len(timelines) != 1:
+            errors.append(f'day{day} 缺少唯一時間軸'); continue
+        stops = re.findall(r'<li class="itinerary-stop" data-stop="(\d+)">(.*?)</li>', timelines[0], re.S)
+        if [int(n) for n, _ in stops] != list(range(1, expected_count + 1)):
+            errors.append(f'day{day} 站點編號不符')
+        for number, fragment in stops:
+            parser = SiteHTML(); parser.feed(fragment)
+            photos = [Path(image['src']).stem for image in parser.images]
+            if photos != STATION_PHOTOS.get((day, int(number)), []):
+                errors.append(f'day{day}/{number} 照片對應不符')
+            seen.extend(photos)
+    if len(seen) != 20 or set(seen) != set(PHOTO_ALTS):
+        errors.append('站點照片必須20張各一次')
+    if 'photo-wall' in content or 'photo-section' in content:
+        errors.append('行程版仍有每日相片牆')
+    print(f'行程版照片站點對應：{len(seen)}/20；逐站比對且每張各一次')
 
 
 def image_dimensions(path):
@@ -140,7 +177,8 @@ def audit_images(images, owner, errors):
             errors.append(f'非首屏圖片缺少 loading="lazy"：{src}')
     for src in expected.keys() - seen:
         errors.append(f'{owner.relative_to(ROOT)} 未引用派工單圖檔：{src}')
-    expected_order = [f'assets/photos/{name}.jpg' for name in PHOTO_ALTS]
+    order = [name for photos in STATION_PHOTOS.values() for name in photos] if is_itinerary else PHOTO_ALTS
+    expected_order = [f'assets/photos/{name}.jpg' for name in order]
     if photo_order != expected_order:
         errors.append('相片牆照片順序或張數與派工單不一致。')
     print(f'{owner.relative_to(ROOT)}：{len(expected)} 張素材引用：{len(seen)}/{len(expected)}；精確 alt：{valid_alts} 個圖位；原圖尺寸：{valid_sizes}/{len(images)}')
@@ -311,7 +349,7 @@ def main():
         # Offline Node checks use built-in modules, not downloadable site resources.
         # Keep this narrow: only scripts/, exact builtins used here, no query/fragment.
         if (owner.parent == ROOT / 'scripts' and parts.scheme == 'node'
-                and parts.path in {'assert/strict', 'fs', 'fs/promises', 'vm', 'url'}
+                and parts.path in {'assert/strict', 'fs', 'fs/promises', 'vm', 'url', 'child_process'}
                 and not (parts.netloc or parts.query or parts.fragment)):
             return
         if parts.netloc or parts.scheme in {'http', 'https'}:
@@ -425,6 +463,7 @@ def main():
         audit_images(parser.images, page, errors)
     audit_integrity(errors)
     itinerary = (ROOT/'itinerary/index.html').read_text()
+    audit_station_photos(itinerary, errors)
     interactive = json.loads((ROOT / 'assets/maps/manifest.json').read_text()).get('interactive', {})
     for day in (1,2,3):
         fragment = re.search(rf'<!-- day-map-{day}:start -->(.*?)<!-- day-map-{day}:end -->', itinerary, re.S)
@@ -452,6 +491,19 @@ def main():
             'places.filter(place => place.days.includes(day)).map(place => place.name)',
             'createMap(places)')):
         errors.append('共用入口未將完整地圖資料傳給 3D 地圖與地名清單')
+    original = json.loads((ROOT / 'evidence/round8-home-places.json').read_text())
+    home_places = [p for p in places if not p.get('itineraryOnly')]
+    if home_places != original['places']:
+        errors.append('心得版使用的地點資料改變')
+    lists = {str(day): '・'.join(p['name'] for p in home_places if day in p['days']) for day in (1, 2, 3)}
+    if lists != original['lists']:
+        errors.append('心得版地名清單改變')
+    if 'data.places.filter(place => !place.itineraryOnly)' not in loader_text:
+        errors.append('共用入口沒有隔離行程版專用地點')
+    home_diff = subprocess.run(['git', 'diff', '--stat', '--', 'index.html'], cwd=ROOT, capture_output=True, text=True, check=True)
+    if home_diff.stdout:
+        errors.append('git diff --stat -- index.html 非空')
+    print('心得版地點資料／三日地名清單與開工相同；git diff --stat -- index.html 為空')
     for page in pages:
         content = page.read_text()
         expected_loader = 'assets/main.js' if page.parent == ROOT else '../assets/main.js'

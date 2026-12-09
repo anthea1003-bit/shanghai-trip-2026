@@ -125,7 +125,9 @@ async function initializeMaps() {
   try {
     const response = await fetch(new URL('./map-places.json', import.meta.url));
     if (response.ok) {
-      const {places} = await response.json();
+      const data = await response.json();
+      // New daily-route locations must never enter the published memoir map/list.
+      const places = isItinerary ? data.places : data.places.filter(place => !place.itineraryOnly);
       const list = document.querySelector('#map-place-list');
       for (const day of [1,2,3]) {
         const p = document.createElement('p');
